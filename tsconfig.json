@@ -1,0 +1,28 @@
+{
+  // Usado pelo editor e pelo `npm run typecheck`: enxerga código, testes e configs.
+  "compilerOptions": {
+    // Saída: ESM moderno, do jeito que o Node entende
+    "target": "es2023",
+    "lib": ["es2023"],
+    "module": "nodenext",
+    "moduleDetection": "force",
+    // Sem tipos globais do Node: o código da lib não depende de plataforma
+    "types": [],
+
+    // Rigor
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+
+    // Cada arquivo compila sozinho; `import type` obrigatório para tipos
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "tests", "*.config.ts"]
+}
