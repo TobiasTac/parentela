@@ -1,6 +1,6 @@
 # 0003. Nomes da API: português sem acentos e convenções fixas
 
-Data: 2026-11-25 · Status: proposta
+Data: 2026-11-29 · Status: aceita
 
 ## Contexto
 
@@ -16,8 +16,13 @@ parentesco que o app configura (ADR 0006).
 
 - **Português sem acentos e sem ç** em todos os contratos: `criarArvore`, `IdPessoa`, `genitor`,
   `conjuges`. O vocabulário é o mesmo do direito brasileiro, sem tradução no meio.
-- **Nada de mistura.** Nenhum nome é metade português, metade inglês. A exceção são os ganchos da
-  plataforma, que têm nome fixo: `toJSON`, `Symbol.iterator` e `toString`.
+- **Nada de mistura.** Nenhum nome é metade português, metade inglês. As exceções são nomes que a
+  plataforma fixa:
+  - os ganchos `toJSON`, `Symbol.iterator` e `toString`;
+  - os campos que `ErroParentela` herda de `Error`: `message`, `name` e `cause`;
+  - o campo `code`, que segue a convenção dos erros do Node (`err.code`) e o que as ferramentas
+    esperam de um erro. Ele vale em todo lugar que traz um código de erro, inclusive no
+    `ProblemaNosDados`, ao lado de `mensagem` e `onde`.
 - **O lint garante.** A regra `id-match` do ESLint, com o padrão `^[A-Za-z0-9_$]*$` e
   `properties: true`, recusa identificador com acento.
 
@@ -27,7 +32,7 @@ parentesco que o app configura (ADR 0006).
   um item (`pessoa`), plural para lista (`filhos`) e o nome do conceito para um valor calculado
   (`parentesco`).
 - **Predicados:** `tem` mais substantivo para existência (`temPessoa`); verbo no presente para a
-  relação entre duas pessoas (`descendeDe`).
+  relação entre duas pessoas (`descendeDe`), em vez de `ehX`.
 - **Regra de ausência:**
   | Caso                                               | Resposta                         |
   | -------------------------------------------------- | -------------------------------- |
@@ -76,6 +81,11 @@ arvore.atualizarUniao(joaoMarta, { fim: { data: { tipo: "em", ano: 1988 } } });
 | Conceito                  | Nome na API                  | Em inglês, se um dia trocarem | Observação                                  |
 | ------------------------- | ---------------------------- | ----------------------------- | ------------------------------------------- |
 | Árvore                    | `Arvore`, `criarArvore`      | tree                          |                                             |
+| Árvore só para leitura    | `ArvoreSoLeitura`            | read-only tree                | O que as regras de validação recebem        |
+| Problema nos dados        | `ProblemaNosDados`           | input issue                   | Do `criarArvore`; não existe árvore         |
+| Problema de validação     | `ProblemaDeValidacao`        | validation issue              | Do `validar()`; a árvore existe             |
+| Severidade                | `Severidade`                 | severity                      | `"erro"` ou `"aviso"`                       |
+| Sexo                      | `Sexo`                       | sex                           | `"feminino"`, `"masculino"` ou `"outro"`    |
 | Pessoa                    | `Pessoa`, `IdPessoa`         | person                        |                                             |
 | Filiação                  | `Filiacao`                   | parent-child relationship     |                                             |
 | Genitor (pai ou mãe)      | `genitor`                    | parent                        | `parent` é pai ou mãe; parente é `relative` |

@@ -1,6 +1,6 @@
 # 0001. Escopo: o que a Parentela faz e o que fica de fora
 
-Data: 2026-11-37 · Status: proposta
+Data: 2026-11-27 · Status: aceita
 
 ## Contexto
 

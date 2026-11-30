@@ -1,6 +1,6 @@
 # 0005. Erros e validação: o que lança e o que vira relatório
 
-Data: 2026-11-25 · Status: proposta
+Data: 2026-11-25 · Status: aceita
 
 ## Contexto
 
@@ -21,8 +21,10 @@ só aponta, e define a forma dos erros.
 
 - **Escritas.** Cada escrita valida tudo antes de mudar. Para não depender de `try/catch`, o app
   pode perguntar antes com `temPessoa` e `descendeDe`.
-- **`criarArvore`.** Devolve `{ ok: true, valor }` ou `{ ok: false, problemas }`. Cada problema
-  traz o `code`, a mensagem e o lugar no dado (`pessoas[3].nascimento.mes`). A coleta roda em fases
+- **`criarArvore(dados: unknown, opcoes?)`.** O JSON vem de fora, então a lib não confia no tipo e
+  confere tudo. Devolve um `Resultado<Arvore>`: `{ ok: true, valor }` ou `{ ok: false, problemas }`.
+  Cada `ProblemaNosDados` traz `code`, `mensagem` e `onde`, o lugar no dado como texto
+  (`"pessoas[3].nascimento.mes"`). A coleta roda em fases
   (formato, ids, referências, ciclos), e cada fase só olha o que passou na anterior, para um erro
   não gerar outros em cascata.
 - **Remover uma pessoa com vínculos é recusado** (`PESSOA_COM_VINCULOS`): nada some sem o app pedir.
@@ -53,8 +55,11 @@ só aponta, e define a forma dos erros.
 
 ### O relatório
 
-- `validar()` roda sob demanda e nunca bloqueia nada. Devolve uma lista de problemas, cada um com
-  `regra`, `severidade` (`"erro"` ou `"aviso"`), `mensagem` e as `pessoas` envolvidas.
+- `validar()` roda sob demanda e nunca bloqueia nada. Devolve uma lista de `ProblemaDeValidacao`,
+  cada um com `regra`, `severidade`, `mensagem` e as `pessoas` envolvidas. `Severidade` é `"erro"`
+  ou `"aviso"`.
+- São dois tipos porque são duas situações: um `ProblemaNosDados` quer dizer que não existe árvore;
+  um `ProblemaDeValidacao` aponta algo estranho numa árvore que existe.
 - A ordem é estável: por regra e depois por id. Dá para comparar relatórios em testes.
 - Quando uma comparação de datas dá "talvez", o problema sai como aviso, e a mensagem diz que é
   possível, e não certo.

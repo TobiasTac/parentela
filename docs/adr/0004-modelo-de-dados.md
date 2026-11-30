@@ -1,6 +1,6 @@
 # 0004. Modelo de dados: pessoas, filiações, uniões, datas incertas e ids
 
-Data: 2026-11-24 · Status: proposta
+Data: 2026-11-25 · Status: aceita
 
 ## Contexto
 
@@ -52,43 +52,45 @@ navegar (pais, filhos, ancestrais) é consulta da API.
 
 - O app informa os ids; a lib não gera nenhum.
 - Pessoa e união têm ids de tipos marcados, `IdPessoa` e `IdUniao`, para o compilador pegar um
-  trocado pelo outro.
+  trocado pelo outro. O app cria esses ids com as funções públicas `idPessoa("rosa")` e
+  `idUniao("joao-marta")`; um texto solto não serve como id.
 - Filiação não tem id: ela é identificada pelo par genitor e filho.
 
 ### Pessoa
 
-| Campo         | Tipo                          | Obrigatório |
-| ------------- | ----------------------------- | ----------- |
-| `id`          | `IdPessoa`                    | Sim         |
-| `nome`        | string                        | Não         |
-| `sexo`        | `"feminino"` ou `"masculino"` | Não         |
-| `nascimento`  | `DataIncerta`                 | Não         |
-| `falecimento` | `{ data?: DataIncerta }`      | Não         |
-| `extras`      | `Record<string, Json>`        | Não         |
+| Campo         | Tipo                     | Obrigatório |
+| ------------- | ------------------------ | ----------- |
+| `id`          | `IdPessoa`               | Sim         |
+| `nome`        | string                   | Não         |
+| `sexo`        | `Sexo`                   | Não         |
+| `nascimento`  | `DataIncerta`            | Não         |
+| `falecimento` | `{ data?: DataIncerta }` | Não         |
+| `extras`      | `Record<string, Json>`   | Não         |
 
 - **Ausente significa desconhecido.** Não há valor especial para "não sei". A pessoa mínima é
   `{ "id": "semnome" }`, e o texto para exibi-la fica com o app.
 - **Falecimento é um evento.** `falecimento: {}` diz que a pessoa morreu sem data conhecida; sem o
   campo, ela está viva ou não se sabe.
-- **Sexo** só serve para escolher a palavra (tia ou tio). Sem ele, a lib usa os dois termos ("irmão
-  ou irmã"). Em aberto: se entra um terceiro valor explícito para quem não é tratado por nenhum dos
-  dois. Precisa ser decidido antes da 0.1.0, porque acrescentar um valor depois quebra quem trata
-  todos os casos.
+- **Sexo** é `"feminino"`, `"masculino"` ou `"outro"`, e só serve para escolher a palavra (tia ou
+  tio). Na família, ele diz como a pessoa é tratada, e não a biologia. `"outro"` é para quem se
+  sabe que não é tratado por nenhum dos dois; sem o campo, não se sabe. Nos dois casos, a lib usa
+  os dois termos ("irmão ou irmã"). No GEDCOM, `"outro"` vira `X` e a ausência vira `U`. O terceiro
+  valor entra já porque acrescentá-lo depois quebraria todo `switch` sobre `Sexo`.
 
 ### Filiação
 
 - **Um registro por par de genitor e filho:** `{ genitor, filho, tipo, desde? }`. Não há campos pai
   e mãe; "pai" é calculado pelo genitor e o sexo dele. Assim cabem duas mães, três genitores e
   adoção unilateral.
-- **`tipo`** é `"biologica"`, `"adotiva"` ou `"socioafetiva"`. Por padrão, o cálculo trata os três
-  igual (a linhagem muda isso, ADR 0006).
+- **`tipo`** (`TipoFiliacao`) é `"biologica"`, `"adotiva"` ou `"socioafetiva"`. Por padrão, o
+  cálculo trata os três igual (a linhagem muda isso, ADR 0006).
 - **`desde`** é opcional: a data da adoção ou do reconhecimento.
 - **"De criação" não é um tipo.** Sem reconhecimento, ela não gera parentesco; reconhecida, é
   socioafetiva.
 
 ### União
 
-- **`{ id, conjuges: [a, b], tipo, inicio?, fim? }`**, com `tipo` `"casamento"` ou
+- **`{ id, conjuges: [a, b], tipo, inicio?, fim? }`**, com `tipo` (`TipoUniao`) `"casamento"` ou
   `"uniao_estavel"`. Os cônjuges são um par sem papéis (nada de marido e esposa).
 - **`fim`** é um evento com data opcional, como o falecimento. A união não é apagada quando
   termina: a história fica.
@@ -111,6 +113,14 @@ type DataIncerta =
 - Comparar duas datas dá sim, não ou talvez; a validação decide o que fazer com o talvez
   (ADR 0005).
 - A lib oferece funções de atalho para criar datas, porque o literal é verboso.
+
+### Os tipos
+
+O JSON inteiro é o tipo `DadosDaArvore`, com as listas `pessoas`, `filiacoes` e `unioes`. Os
+conjuntos fixos de valores têm nome: `Sexo`, `TipoFiliacao`, `TipoUniao` e as formas de
+`DataIncerta`. `Json` é o tipo dos valores de `extras`: texto, número, booleano, `null`, lista ou
+objeto. `DadosDaArvore` é o que `paraDados()` devolve; `criarArvore` recebe `unknown` e confere tudo
+(ADR 0005).
 
 ### Dados do app
 
