@@ -18,8 +18,22 @@ export default defineConfig([
     },
   },
   {
-    // Arquivos .js (como este) não passam pelo TypeScript
-    files: ["**/*.js"],
+    // Identificadores sem acento e sem ç (ADR 0003): `arvore`, não `árvore`
+    rules: {
+      "id-match": ["error", "^[A-Za-z0-9_$]*$", { properties: true }],
+    },
+  },
+  {
+    // Arquivos .js e .cjs (como este) não passam pelo TypeScript
+    files: ["**/*.js", "**/*.cjs"],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    // Configurações em CommonJS, como a do dependency-cruiser
+    files: ["**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { module: "writable", require: "readonly" },
+    },
   },
 ]);
