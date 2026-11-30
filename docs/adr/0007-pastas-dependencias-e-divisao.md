@@ -1,6 +1,6 @@
 # 0007. Pastas, dependências e pacote
 
-Data: 2026-11-26 · Status: proposta
+Data: 2026-11-26 · Status: aceita
 
 ## Contexto
 

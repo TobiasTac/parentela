@@ -1,6 +1,6 @@
 # 0008. Formato do resultado do parentesco
 
-Data: 2026-11-26 · Status: proposta
+Data: 2026-11-26 · Status: aceita
 
 ## Contexto
 
@@ -28,7 +28,7 @@ conferem a estrutura sem depender do idioma.
   aparece em colaterais e só quando os dados permitem afirmar: "unilateral" exige que os dois
   tenham os dois genitores cadastrados e só um em comum. `lado` é o genitor de `de` por onde o
   caminho passa, e só aparece quando todos os caminhos mais curtos passam por ele e o sexo dele é
-  conhecido. Entre irmãos bilaterais não há lado.
+  feminino ou masculino. Entre irmãos bilaterais não há lado.
 - **Adoção não aparece no resultado.** Pela igualdade entre os filhos (Constituição, art. 227,
   § 6º), o resultado não marca se o caminho passa por uma adoção. Quem precisar olha o `caminho` e
   as filiações.
@@ -94,7 +94,8 @@ forma `parente_do_conjuge`, ou o parente cujo cônjuge é `para`, na forma `conj
 
 ### Os nomes do `ptBR`
 
-- Sem sexo informado, os dois termos: "irmão ou irmã", "meio-irmão ou meia-irmã por parte de pai".
+- Sem sexo informado, ou com `"outro"`, os dois termos: "irmão ou irmã", "meio-irmão ou meia-irmã
+  por parte de pai".
 - O lado só aparece no nome dos parentes unilaterais ("meio-irmão por parte de pai").
 - União desfeita põe "ex-" no nome (ex-esposa, ex-sogra); a viuvez não muda o nome.
 - Colaterais distantes e distâncias diferentes nos dois lados, como o filho de um primo, seguem uma

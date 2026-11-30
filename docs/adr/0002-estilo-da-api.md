@@ -1,12 +1,14 @@
 # 0002. Estilo da API: um objeto com estado, criado por `criarArvore`
 
-Data: 2026-11-25 · Status: proposta
+Data: 2026-11-29 · Status: aceita
 
 ## Contexto
 
 Este ADR decide como o app conversa com a lib. Quem usa a Parentela segue sempre o mesmo fluxo:
 carrega os dados, monta a árvore, consulta, valida, exporta e, às vezes, faz uma ou duas escritas
-antes de gravar.
+antes de gravar. É assim no backend (uma árvore por requisição), no CLI (um
+arquivo inteiro de uma vez) e no exemplo do rebanho (outra configuração). Nenhum deles tem tela
+reativa nem botão de desfazer.
 
 ## Decisão
 
@@ -17,7 +19,7 @@ import { criarArvore, ptBR } from "parentela";
 
 const resultado = criarArvore(dados, { nomes: ptBR }); // configura uma vez
 if (!resultado.ok) {
-  mostrar(resultado.erro); // todos os problemas do JSON, de uma vez (ADR 0005)
+  mostrar(resultado.problemas); // todos os problemas do JSON, de uma vez (ADR 0005)
   return;
 }
 const arvore = resultado.valor;

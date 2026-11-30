@@ -1,6 +1,6 @@
 # 0006. Pontos de extensão: o que o app troca e como
 
-Data: 2026-11-25 · Status: proposta
+Data: 2026-11-29 · Status: aceita
 
 ## Contexto
 
@@ -35,20 +35,24 @@ A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pel
 - `todasAsFiliacoes` conta todo vínculo guardado: biológico, adotivo e socioafetivo.
 - `soBiologicas` conta só o biológico, como pede o rebanho ou uma regra de consanguinidade.
 - A linhagem vale para a árvore toda e pode mudar numa consulta: `genitores`, `filhos`,
-  `ancestrais`, `descendentes`, `descendeDe`, `grau` e `parentesco` aceitam `{ linhagem }`. Essa é a única opção
-  que muda por chamada.
+  `ancestrais`, `descendentes`, `descendeDe`, `grau` e `parentesco` aceitam `{ linhagem }`. Essa é
+  a única opção que muda por chamada.
 - A detecção de ciclo ignora a linhagem e olha todos os vínculos.
 
 ### Regras de validação
 
-- Uma regra é um objeto com `id`, `severidadePadrao` (`"erro"` ou `"aviso"`) e
-  `verificar(arvore)`. Ela recebe uma visão somente leitura da árvore e devolve achados (mensagem,
-  pessoas e se é incerto). A lib monta o problema do relatório com o id e a severidade configurada.
+- Uma regra é um objeto com `id`, `severidadePadrao` (uma `Severidade`) e `verificar(arvore)`. Ela
+  recebe uma `ArvoreSoLeitura` e devolve uma lista de `Achado`, com `mensagem`, `pessoas` e
+  `incerto?: boolean`. `incerto` fica ausente quando o achado é certo; quando é `true`, como numa
+  comparação de datas que dá "talvez", o problema sai como aviso (ADR 0005). A lib monta o
+  `ProblemaDeValidacao` com o id e a severidade configurada.
+- `ArvoreSoLeitura` tem só as consultas. `Arvore` estende `ArvoreSoLeitura` e acrescenta as
+  escritas, `validar()` e `paraDados()`, então a mesma implementação serve aos dois.
 - As regras padrão entram pelo mesmo caminho. Uma regra do app com o id de uma regra padrão a
   substitui: é assim que se mudam os limites de `intervalo_entre_geracoes`.
 - Regra com opções vem de uma função que a cria: `consanguinidade({ grauMaximo: 2 })`.
 - Pacotes de regras ficam desligados até o app passá-los em `regras`.
-- `severidades` aceita `"erro"`, `"aviso"` ou `"desligada"`. Id desconhecido ou tolerância negativa
+- `severidades` aceita uma `Severidade` ou `"desligada"`. Id desconhecido ou tolerância negativa
   são recusados na criação, com `OPCAO_INVALIDA` (ADR 0005).
 - A regra de consanguinidade fica no exemplo do rebanho, escrita como plug-in do app, e não na lib.
 
