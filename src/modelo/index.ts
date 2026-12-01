@@ -11,7 +11,7 @@ export type {
   Uniao,
 } from "./dados.js";
 export type { NomesDeParentesco, OpcoesDaArvore, RegraDeValidacao } from "./extensao.js";
-export { problemasDaPessoa } from "./formato.js";
+export { problemasDaFiliacao, problemasDaPessoa } from "./formato.js";
 export { idPessoa, idUniao } from "./ids.js";
 export type { IdPessoa, IdUniao } from "./ids.js";
 export type { Json } from "./json.js";
