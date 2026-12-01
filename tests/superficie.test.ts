@@ -10,12 +10,12 @@ describe("Superfície pública", () => {
       "ErroParentela",
       "ano",
       "antesDe",
-      "compararDatas",
       "depoisDe",
       "entre",
       "idPessoa",
       "idUniao",
       "porVoltaDe",
+      "vemAntesDe",
     ]);
   });
 });

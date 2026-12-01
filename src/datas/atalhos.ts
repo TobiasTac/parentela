@@ -1,5 +1,5 @@
 // Atalhos para escrever datas incertas sem o literal (ADR 0004). Como `idPessoa`, só montam o
-// objeto e não conferem nada: a data é conferida quando entra na árvore ou em `compararDatas`.
+// objeto e não conferem nada: a data é conferida quando entra na árvore ou em `vemAntesDe`.
 import type { DataIncerta } from "./data-incerta.js";
 
 type Forma<T extends DataIncerta["tipo"]> = Extract<DataIncerta, { readonly tipo: T }>;
@@ -23,12 +23,12 @@ export function entre(de: number, ate: number): Forma<"entre"> {
   return { tipo: "entre", de, ate };
 }
 
-/** "antes de 1950", sem incluir 1950: `antesDe(1950)`. */
+/** "antes de 1950", incluindo 1950, como o `BEF` do GEDCOM 7: `antesDe(1950)`. */
 export function antesDe(ano: number): Forma<"antes_de"> {
   return { tipo: "antes_de", ano };
 }
 
-/** "depois de 1950", sem incluir 1950: `depoisDe(1950)`. */
+/** "depois de 1950", incluindo 1950, como o `AFT` do GEDCOM 7: `depoisDe(1950)`. */
 export function depoisDe(ano: number): Forma<"depois_de"> {
   return { tipo: "depois_de", ano };
 }

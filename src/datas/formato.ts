@@ -25,7 +25,8 @@ function ehBissexto(ano: number): boolean {
   return (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0;
 }
 
-function diasNoMes(ano: number, mes: number): number {
+/** Quantos dias o mês tem, no calendário gregoriano. */
+export function diasNoMes(ano: number, mes: number): number {
   if (mes === 2) return ehBissexto(ano) ? 29 : 28;
   return [4, 6, 9, 11].includes(mes) ? 30 : 31;
 }

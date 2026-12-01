@@ -1,7 +1,7 @@
 // Ponto de entrada público da Parentela. Só reexporta: nada é declarado aqui (ADR 0007).
 
-export { ano, antesDe, compararDatas, depoisDe, entre, porVoltaDe } from "./datas/index.js";
-export type { ComparacaoDeDatas, DataIncerta, OpcoesDeComparacao } from "./datas/index.js";
+export { ano, antesDe, depoisDe, entre, porVoltaDe, vemAntesDe } from "./datas/index.js";
+export type { DataIncerta, OpcoesDeComparacao, RespostaIncerta } from "./datas/index.js";
 export { ErroParentela } from "./erros/index.js";
 export type { CodigoDeErro, ProblemaNosDados, Resultado } from "./erros/index.js";
 export { idPessoa, idUniao } from "./modelo/index.js";
