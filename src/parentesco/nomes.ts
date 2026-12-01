@@ -6,6 +6,19 @@ function termo(masculino: string, feminino: string, sexo?: Sexo): string {
   return `${masculino} ou ${feminino}`;
 }
 
+const ordinais = [
+  "primeiro",
+  "segundo",
+  "terceiro",
+  "quarto",
+  "quinto",
+  "sexto",
+  "sétimo",
+  "oitavo",
+  "nono",
+  "décimo",
+];
+
 function nomeDeSangue(relacao: Extract<Relacao, { tipo: "sangue" }>): string {
   const { subida, descida, sexo, ligacao, lado } = relacao;
   if (descida === 0) {
@@ -26,7 +39,7 @@ function nomeDeSangue(relacao: Extract<Relacao, { tipo: "sangue" }>): string {
       ["filho", "filha"],
       ["neto", "neta"],
       ["bisneto", "bisneta"],
-      ["trisneto", "trisneta"],
+      ["trineto", "trineta"],
       ["tetraneto", "tetraneta"],
     ] as const;
     const par = nomes[descida - 1];
@@ -49,13 +62,23 @@ function nomeDeSangue(relacao: Extract<Relacao, { tipo: "sangue" }>): string {
   if (subida === descida) {
     const primo = termo("primo", "prima", sexo);
     if (subida === 2) return primo;
-    if (subida === 3) return `${primo} de segundo grau`;
-    return `${primo} de ${String(subida - 1)}º grau`;
+    const grau = subida - 1;
+    return `${primo} de ${ordinais[grau - 1] ?? `${String(grau)}º`} grau`;
   }
   return `parente colateral de ${String(subida + descida)}º grau`;
 }
 
-/** Nomes em português para o parentesco calculado. Os demais tipos ganham nomes próprios nos cards posteriores. */
+/**
+ * Dá o nome em português à relação. Um app pode chamar `ptBR(relacao)` dentro da opção
+ * `nomes` para usar o vocabulário padrão nos casos que quiser.
+ *
+ * Primos à mesma distância do ancestral comum recebem o grau dessa distância menos um.
+ * A primeira geração de primos usa apenas “primo” ou “prima”. Da segunda à décima, o grau
+ * vem por extenso (“prima de terceiro grau”). A partir da décima primeira, usa “11º grau”.
+ * Para distâncias diferentes sem termo próprio, soma subida e descida (“parente colateral
+ * de 5º grau” para o filho de um primo). Na linha reta, a partir da sexta geração, usa
+ * “ascendente de 6ª geração” ou “descendente de 6ª geração”, com o número correspondente.
+ */
 export const ptBR: NomesDeParentesco = (relacao) => {
   if (relacao.tipo === "mesma_pessoa") return "a própria pessoa";
   if (relacao.tipo === "sangue") return nomeDeSangue(relacao);

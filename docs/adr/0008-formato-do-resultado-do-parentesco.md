@@ -36,6 +36,7 @@ conferem a estrutura sem depender do idioma.
   um parentesco, vem o mais próximo, nesta ordem: mesma pessoa, cônjuge, sangue e afinidade, com o
   menor grau. Uma consulta `parentescos(de, para)` com todos pode vir depois (ADR 0001, P2).
 - **`grau(de, para)`** devolve só o número, para quem não precisa do resto.
+- Em `mesma_pessoa`, o grau é 0 e `parenteNaLei` é falso: ninguém é parente de si mesmo pela lei.
 
 ### O formato
 
