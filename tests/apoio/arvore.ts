@@ -3,10 +3,10 @@
 // esta função passa a chamar `criarArvore`.
 import { expect } from "vitest";
 
-import type { Arvore, CodigoDeErro, DadosDaArvore } from "../../src/index.js";
+import type { Arvore, CodigoDeErro, DadosDaArvore, ErroParentela } from "../../src/index.js";
 import { criarGrafo } from "../../src/grafo/index.js";
 import { familia } from "../fixtures/familia.js";
-import { codigoDoErro } from "./erros.js";
+import { erroDe } from "./erros.js";
 
 /** A parte da `Arvore` que já existe. Cresce a cada card até ser a `Arvore` inteira. */
 export type ArvoreDeTeste = Pick<
@@ -14,24 +14,53 @@ export type ArvoreDeTeste = Pick<
   | "pessoa"
   | "temPessoa"
   | "pessoas"
+  | "filiacoes"
+  | "genitores"
+  | "filhos"
   | "adicionarPessoa"
   | "atualizarPessoa"
   | "removerPessoa"
+  | "adicionarFiliacao"
+  | "atualizarFiliacao"
+  | "removerFiliacao"
   | "paraDados"
 >;
 
-/** Uma árvore nova com os dados (por padrão, a família de teste). */
+/** Uma árvore nova com os dados. */
 export function montarArvore(dados: DadosDaArvore = familia): ArvoreDeTeste {
   return criarGrafo(dados);
 }
 
+/** Uma árvore nova com a família de teste do docs/familia.md. */
+export function familiaCarregada(): ArvoreDeTeste {
+  return montarArvore(familia);
+}
+
+/** Tudo o que se vê da árvore: os dados e, de cada pessoa, os genitores e os filhos. */
+function retrato(arvore: ArvoreDeTeste): unknown {
+  return {
+    dados: arvore.paraDados(),
+    vinculos: arvore.pessoas().map(({ id }) => ({
+      id,
+      genitores: arvore.genitores(id).map((pessoa) => pessoa.id),
+      filhos: arvore.filhos(id).map((pessoa) => pessoa.id),
+    })),
+  };
+}
+
 /**
- * Teste de atomicidade (ADRs 0002 e 0005): a escrita lança e `paraDados()` fica igual. Devolve o
- * code, para o teste conferir.
+ * Teste de atomicidade (ADRs 0002 e 0005): a escrita lança e nada muda, nem os dados nem os
+ * genitores e filhos de ninguém. Os índices ficam conferidos junto, e não só a lista. Devolve o
+ * erro, para o teste conferir o code e os detalhes.
  */
+export function erroSemMudar(arvore: ArvoreDeTeste, escrita: () => unknown): ErroParentela {
+  const antes = retrato(arvore);
+  const erro = erroDe(escrita);
+  expect(retrato(arvore)).toStrictEqual(antes);
+  return erro;
+}
+
+/** O mesmo que `erroSemMudar`, devolvendo só o code. */
 export function falhaSemMudar(arvore: ArvoreDeTeste, escrita: () => unknown): CodigoDeErro {
-  const antes = arvore.paraDados();
-  const code = codigoDoErro(escrita);
-  expect(arvore.paraDados()).toStrictEqual(antes);
-  return code;
+  return erroSemMudar(arvore, escrita).code;
 }
