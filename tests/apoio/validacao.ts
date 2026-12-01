@@ -1,4 +1,4 @@
-import type { ArvoreSoLeitura } from "../../src/index.js";
+import type { ArvoreSoLeitura, DadosDaArvore } from "../../src/index.js";
 import {
   ancestrais,
   descendeDe,
@@ -6,17 +6,18 @@ import {
   grau,
   parentesco,
 } from "../../src/parentesco/index.js";
-import { familiaCarregada } from "./arvore.js";
+import { montarArvore } from "./arvore.js";
+import { familia } from "../fixtures/familia.js";
 
 /**
  * Mini-fachada até o card 9. Todas as consultas usam o mesmo grafo da família carregada.
  * O objeto de leitura expõe só as consultas da interface, com os métodos ligados ao grafo.
  */
-export function familiaParaValidacao(): {
+export function familiaParaValidacao(dados: DadosDaArvore = familia): {
   readonly arvore: ArvoreSoLeitura;
   readonly retrato: () => unknown;
 } {
-  const grafo = familiaCarregada();
+  const grafo = montarArvore(dados);
   const arvore: ArvoreSoLeitura = {
     pessoa: (id) => grafo.pessoa(id),
     temPessoa: (id) => grafo.temPessoa(id),
