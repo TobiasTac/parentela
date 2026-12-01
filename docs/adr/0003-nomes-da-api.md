@@ -34,17 +34,22 @@ parentesco que o app configura (ADR 0006).
 - **Predicados:** `tem` mais substantivo para existência (`temPessoa`); verbo no presente para a
   relação entre duas pessoas (`descendeDe`), em vez de `ehX`.
 
-**As consultas.** As de registros leem o que está guardado; as de grafo andam pela árvore e todas
-aceitam `{ linhagem }` opcional (ADR 0006).
+**As consultas.** As de registros leem o que está guardado; as de grafo andam pelos vínculos, e as
+que seguem filiações aceitam `{ linhagem }` opcional (ADR 0006).
 
-| Grupo     | Consultas                                                                                                                                      |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Registros | `pessoa(id)`, `uniao(id)`, `temPessoa(id)`, `pessoas()`, `filiacoes()`, `unioes()`                                                             |
-| Grafo     | `genitores(id)`, `filhos(id)`, `ancestrais(id)`, `descendentes(id)`, `descendeDe(pessoa, ancestral)`, `grau(de, para)`, `parentesco(de, para)` |
+| Grupo     | Consultas                                                                                                                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registros | `pessoa(id)`, `uniao(id)`, `temPessoa(id)`, `pessoas()`, `filiacoes()`, `unioes()`                                                                             |
+| Grafo     | `genitores(id)`, `filhos(id)`, `conjuges(id)`, `ancestrais(id)`, `descendentes(id)`, `descendeDe(pessoa, ancestral)`, `grau(de, para)`, `parentesco(de, para)` |
 
 - **`filiacoes()` e `unioes()`** existem porque as regras de validação precisam ler o tipo e as
   datas de cada vínculo (`adocao_depois_do_nascimento`, `no_maximo_dois_genitores_biologicos`), e
   `genitores` só devolve pessoas.
+- **`conjuges(id)`** responde "com quem a pessoa já teve união": os cônjuges de todas as uniões,
+  inclusive as encerradas e as de viuvez. Cada pessoa aparece uma vez, na ordem da primeira união
+  com ela, porque a lista traz pessoas e não uniões, e "Marta, Marta" não diria a que união cada
+  uma se refere. A história completa, com datas, quantas vezes e se a união continua, fica em
+  `unioes()` e `uniao(id)`; calcular a viuvez é do parentesco.
 - **`descendeDe(pessoa, ancestral)`:** `descendeDe(lucas, rosa)` é verdadeiro, porque Lucas descende
   de Rosa. Antes de ligar um genitor a um filho, `descendeDe(genitor, filho)` diz se a filiação
   formaria um ciclo (ADR 0005).

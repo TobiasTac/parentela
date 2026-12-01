@@ -47,6 +47,15 @@ export interface ArvoreSoLeitura {
   filhos(id: IdPessoa, opcoes?: OpcoesDeConsulta): readonly Pessoa[];
 
   /**
+   * Com quem a pessoa já teve união, inclusive as encerradas e as de viuvez (ADR 0003). Cada
+   * pessoa aparece uma vez, na ordem da primeira união com ela. Para as datas, quantas vezes e se
+   * a união continua, olhe `unioes()`.
+   *
+   * @throws {ErroParentela} `PESSOA_NAO_ENCONTRADA`
+   */
+  conjuges(id: IdPessoa): readonly Pessoa[];
+
+  /**
    * Os ancestrais, em ordem de geração (pais = 1, avós = 2). Cada um aparece uma vez, na geração
    * mais próxima.
    *
@@ -148,14 +157,13 @@ export interface Arvore extends ArvoreSoLeitura {
   adicionarUniao(uniao: Uniao): void;
 
   /**
-   * Muda só os campos informados; `undefined` explícito apaga um campo. O id não muda. Encerrar
+   * Muda o `tipo`, o `inicio` ou o `fim`; `undefined` explícito apaga `inicio` ou `fim`. Encerrar
    * uma união é `atualizarUniao(id, { fim })`; `{ fim: undefined }` desfaz um fim cadastrado por
-   * engano.
+   * engano. O id e os cônjuges não mudam: outro casal é outra união.
    *
-   * @throws {ErroParentela} `UNIAO_NAO_ENCONTRADA`, `PESSOA_NAO_ENCONTRADA`, `CONJUGES_IGUAIS`,
-   * `DADO_INVALIDO`
+   * @throws {ErroParentela} `UNIAO_NAO_ENCONTRADA`, `DADO_INVALIDO`
    */
-  atualizarUniao(id: IdUniao, mudancas: Mudancas<Uniao>): void;
+  atualizarUniao(id: IdUniao, mudancas: Mudancas<Pick<Uniao, "tipo" | "inicio" | "fim">>): void;
 
   /** @throws {ErroParentela} `UNIAO_NAO_ENCONTRADA` */
   removerUniao(id: IdUniao): void;
