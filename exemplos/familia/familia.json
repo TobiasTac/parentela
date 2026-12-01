@@ -1,0 +1,353 @@
+{
+  "pessoas": [
+    {
+      "id": "jose",
+      "nome": "José",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1925
+      },
+      "falecimento": {
+        "data": {
+          "tipo": "em",
+          "ano": 1995
+        }
+      }
+    },
+    {
+      "id": "rosa",
+      "nome": "Rosa",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "por_volta_de",
+        "ano": 1930
+      }
+    },
+    {
+      "id": "antonio",
+      "nome": "Antônio",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1927
+      },
+      "falecimento": {
+        "data": {
+          "tipo": "em",
+          "ano": 2001
+        }
+      }
+    },
+    {
+      "id": "benedita",
+      "nome": "Benedita",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1929
+      }
+    },
+    {
+      "id": "francisca",
+      "nome": "Francisca",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1952
+      }
+    },
+    {
+      "id": "joao",
+      "nome": "João",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1955
+      }
+    },
+    {
+      "id": "pedro",
+      "nome": "Pedro",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1950
+      }
+    },
+    {
+      "id": "marta",
+      "nome": "Marta",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1957
+      }
+    },
+    {
+      "id": "helena",
+      "nome": "Helena",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1962
+      }
+    },
+    {
+      "id": "maria",
+      "nome": "Maria",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1975
+      }
+    },
+    {
+      "id": "tiago",
+      "nome": "Tiago",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1990
+      }
+    },
+    {
+      "id": "ana",
+      "nome": "Ana",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1980
+      }
+    },
+    {
+      "id": "semnome"
+    },
+    {
+      "id": "davi",
+      "nome": "Davi",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1992
+      }
+    },
+    {
+      "id": "carlos",
+      "nome": "Carlos",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1973
+      }
+    },
+    {
+      "id": "rafael",
+      "nome": "Rafael",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 1978
+      }
+    },
+    {
+      "id": "lucas",
+      "nome": "Lucas",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2003
+      }
+    },
+    {
+      "id": "beatriz",
+      "nome": "Beatriz",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2008
+      }
+    }
+  ],
+  "filiacoes": [
+    {
+      "genitor": "jose",
+      "filho": "francisca",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "rosa",
+      "filho": "francisca",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "jose",
+      "filho": "joao",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "rosa",
+      "filho": "joao",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "antonio",
+      "filho": "pedro",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "benedita",
+      "filho": "pedro",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "francisca",
+      "filho": "maria",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "pedro",
+      "filho": "maria",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "francisca",
+      "filho": "tiago",
+      "tipo": "adotiva",
+      "desde": {
+        "tipo": "em",
+        "ano": 1992
+      }
+    },
+    {
+      "genitor": "pedro",
+      "filho": "tiago",
+      "tipo": "adotiva",
+      "desde": {
+        "tipo": "em",
+        "ano": 1992
+      }
+    },
+    {
+      "genitor": "joao",
+      "filho": "ana",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "marta",
+      "filho": "ana",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "joao",
+      "filho": "semnome",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "marta",
+      "filho": "semnome",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "joao",
+      "filho": "davi",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "helena",
+      "filho": "davi",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "maria",
+      "filho": "lucas",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "carlos",
+      "filho": "lucas",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "ana",
+      "filho": "beatriz",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "rafael",
+      "filho": "beatriz",
+      "tipo": "biologica"
+    }
+  ],
+  "unioes": [
+    {
+      "id": "jose-rosa",
+      "conjuges": ["jose", "rosa"],
+      "tipo": "casamento",
+      "inicio": {
+        "tipo": "em",
+        "ano": 1950
+      }
+    },
+    {
+      "id": "antonio-benedita",
+      "conjuges": ["antonio", "benedita"],
+      "tipo": "casamento",
+      "inicio": {
+        "tipo": "em",
+        "ano": 1948
+      }
+    },
+    {
+      "id": "pedro-francisca",
+      "conjuges": ["pedro", "francisca"],
+      "tipo": "casamento",
+      "inicio": {
+        "tipo": "em",
+        "ano": 1973
+      }
+    },
+    {
+      "id": "joao-marta",
+      "conjuges": ["joao", "marta"],
+      "tipo": "casamento",
+      "inicio": {
+        "tipo": "em",
+        "ano": 1978
+      },
+      "fim": {
+        "data": {
+          "tipo": "em",
+          "ano": 1988
+        }
+      }
+    },
+    {
+      "id": "joao-helena",
+      "conjuges": ["joao", "helena"],
+      "tipo": "casamento",
+      "inicio": {
+        "tipo": "em",
+        "ano": 1990
+      }
+    },
+    {
+      "id": "carlos-maria",
+      "conjuges": ["carlos", "maria"],
+      "tipo": "casamento",
+      "inicio": {
+        "tipo": "em",
+        "ano": 2000
+      }
+    },
+    {
+      "id": "ana-rafael",
+      "conjuges": ["ana", "rafael"],
+      "tipo": "uniao_estavel",
+      "inicio": {
+        "tipo": "em",
+        "ano": 2005
+      }
+    }
+  ]
+}
