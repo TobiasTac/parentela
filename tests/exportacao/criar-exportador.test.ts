@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { criarExportador, idPessoa, idUniao, soBiologicas } from "../../src/index.js";
-import type { DadosDaArvore, Familia, GanchosDeExportacao } from "../../src/index.js";
+import type {
+  ArvoreSoLeitura,
+  DadosDaArvore,
+  Familia,
+  GanchosDeExportacao,
+} from "../../src/index.js";
 import { familiaCarregada, montarArvore, retrato } from "../apoio/arvore.js";
+import { erroDe } from "../apoio/erros.js";
 import { familia, p } from "../fixtures/familia.js";
 
 /** Uma família como uma linha: `familia: jose+rosa [jose-rosa] → francisca, joao`. */
@@ -182,5 +188,19 @@ describe("criarExportador: ganchos", () => {
       familia: () => "",
     };
     expect(criarExportador(formato)(arvore)).toBe("# árvore");
+  });
+
+  it("uma visão de leitura incoerente dá PESSOA_NAO_ENCONTRADA, como o resto da lib", () => {
+    const arvore = familiaCarregada();
+    // Uma visão escrita pelo app que esquece José, mas mantém a união e as filiações dele
+    const incoerente = {
+      pessoas: () => arvore.pessoas().filter(({ id }) => id !== p.jose),
+      filiacoes: () => arvore.filiacoes(),
+      unioes: () => arvore.unioes(),
+    } as unknown as ArvoreSoLeitura;
+
+    const erro = erroDe(() => criarExportador({ pessoa: () => "", familia: () => "" })(incoerente));
+    expect(erro.code).toBe("PESSOA_NAO_ENCONTRADA");
+    expect(erro.message).toBe("Não existe pessoa com o id jose.");
   });
 });

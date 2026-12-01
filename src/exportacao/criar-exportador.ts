@@ -1,6 +1,7 @@
 // O esqueleto de exportação (ADR 0006, Template Method por composição). A parte igual para todo
 // formato fica aqui: percorrer a árvore, agrupar filiações e uniões em famílias e chamar os ganchos
-// numa ordem fixa. Só importa `modelo` (ADR 0007).
+// numa ordem fixa. Só importa `modelo` e `erros` (ADR 0007).
+import { exigirPessoa } from "../erros/index.js";
 import type {
   ArvoreSoLeitura,
   Familia,
@@ -30,12 +31,8 @@ function chave(genitores: readonly IdPessoa[]): string {
 function familias(arvore: ArvoreSoLeitura): readonly Familia[] {
   const pessoas = arvore.pessoas();
   const porId = new Map(pessoas.map((pessoa) => [pessoa.id, pessoa]));
-  const pessoa = (id: IdPessoa): Pessoa => {
-    const encontrada = porId.get(id);
-    // Uma árvore coerente sempre tem a pessoa; só uma `ArvoreSoLeitura` mal feita chega aqui
-    if (encontrada === undefined) throw new Error(`A árvore não tem a pessoa ${id}.`);
-    return encontrada;
-  };
+  // Uma árvore coerente sempre tem a pessoa; só uma `ArvoreSoLeitura` mal feita chega ao erro
+  const pessoa = (id: IdPessoa): Pessoa => exigirPessoa(porId.get(id), id);
 
   const filiacoesDoFilho = new Map<IdPessoa, Filiacao[]>();
   for (const filiacao of arvore.filiacoes()) {
@@ -98,6 +95,10 @@ function familias(arvore: ArvoreSoLeitura): readonly Familia[] {
  * });
  * const csv = paraCsv(arvore);
  * ```
+ *
+ * @throws {ErroParentela} `PESSOA_NAO_ENCONTRADA`, se uma filiação ou união da árvore citar uma
+ * pessoa que `pessoas()` não traz. Com a árvore da lib isso não acontece; só com uma
+ * `ArvoreSoLeitura` escrita pelo app.
  */
 export function criarExportador(ganchos: GanchosDeExportacao): (arvore: ArvoreSoLeitura) => string {
   return (arvore) => {
