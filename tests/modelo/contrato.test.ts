@@ -226,6 +226,10 @@ describe("Arvore e ArvoreSoLeitura", () => {
     expectTypeOf<ReturnType<ArvoreSoLeitura["pessoa"]>>().toEqualTypeOf<Pessoa | undefined>();
   });
 
+  it("devolve os cônjuges como pessoas (ADR 0003)", () => {
+    expectTypeOf<ReturnType<ArvoreSoLeitura["conjuges"]>>().toEqualTypeOf<readonly Pessoa[]>();
+  });
+
   it("não tem a consulta irmaos (ADR 0003)", () => {
     expectTypeOf<ArvoreSoLeitura>().not.toHaveProperty("irmaos");
   });
@@ -267,6 +271,10 @@ describe("Atualizações (ADR 0003)", () => {
   it("nunca mudam o id", () => {
     expectTypeOf<MudancasNaPessoa>().not.toHaveProperty("id");
     expectTypeOf<MudancasNaUniao>().not.toHaveProperty("id");
+  });
+
+  it("na união, os cônjuges não mudam: outro casal é outra união", () => {
+    expectTypeOf<MudancasNaUniao>().not.toHaveProperty("conjuges");
   });
 
   it("na filiação, só mudam o tipo e o desde: outro genitor é outra filiação", () => {
