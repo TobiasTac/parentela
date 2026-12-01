@@ -1,4 +1,4 @@
-import { ErroParentela } from "../erros/index.js";
+import { exigirPessoa } from "../erros/index.js";
 import type {
   ArvoreSoLeitura,
   IdPessoa,
@@ -9,21 +9,13 @@ import type {
 
 type ArvoreParaGeracoes = Pick<ArvoreSoLeitura, "pessoa" | "genitores" | "filhos">;
 
-function exigirPessoa(arvore: ArvoreParaGeracoes, id: IdPessoa): Pessoa {
-  const pessoa = arvore.pessoa(id);
-  if (pessoa === undefined) {
-    throw new ErroParentela("PESSOA_NAO_ENCONTRADA", `Pessoa não encontrada: ${id}`);
-  }
-  return pessoa;
-}
-
 function percorrerGeracoes(
   arvore: ArvoreParaGeracoes,
   id: IdPessoa,
   proximos: (id: IdPessoa, opcoes?: OpcoesDeConsulta) => readonly Pessoa[],
   opcoes?: OpcoesDeConsulta,
 ): readonly PessoaNaGeracao[] {
-  exigirPessoa(arvore, id);
+  exigirPessoa(arvore.pessoa(id), id);
 
   const visitados = new Set<IdPessoa>([id]);
   const resultado: PessoaNaGeracao[] = [];
@@ -92,8 +84,8 @@ export function descendeDe(
   ancestral: IdPessoa,
   opcoes?: OpcoesDeConsulta,
 ): boolean {
-  exigirPessoa(arvore, pessoa);
-  exigirPessoa(arvore, ancestral);
+  exigirPessoa(arvore.pessoa(pessoa), pessoa);
+  exigirPessoa(arvore.pessoa(ancestral), ancestral);
   if (pessoa === ancestral) return false;
   return ancestrais(arvore, pessoa, opcoes).some(
     ({ pessoa: encontrada }) => encontrada.id === ancestral,

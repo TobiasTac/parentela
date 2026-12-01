@@ -1,4 +1,4 @@
-import { ErroParentela } from "../erros/index.js";
+import { exigirPessoa } from "../erros/index.js";
 import type {
   ArvoreSoLeitura,
   IdPessoa,
@@ -6,7 +6,6 @@ import type {
   NomesDeParentesco,
   OpcoesDeConsulta,
   Parentesco,
-  Pessoa,
   Relacao,
 } from "../modelo/index.js";
 import { ptBR } from "./nomes.js";
@@ -25,14 +24,6 @@ interface Encontro {
   readonly de: Alcance;
   readonly para: Alcance;
   readonly grau: number;
-}
-
-function exigirPessoa(arvore: ArvoreDeSangue, id: IdPessoa): Pessoa {
-  const pessoa = arvore.pessoa(id);
-  if (pessoa === undefined) {
-    throw new ErroParentela("PESSOA_NAO_ENCONTRADA", `Pessoa não encontrada: ${id}`);
-  }
-  return pessoa;
 }
 
 function alcances(
@@ -79,8 +70,8 @@ function encontros(
   para: IdPessoa,
   opcoes?: OpcoesDeConsulta,
 ): readonly Encontro[] {
-  exigirPessoa(arvore, de);
-  exigirPessoa(arvore, para);
+  exigirPessoa(arvore.pessoa(de), de);
+  exigirPessoa(arvore.pessoa(para), para);
   const deAte = alcances(arvore, de, opcoes);
   const paraAte = alcances(arvore, para, opcoes);
   const resultado: Encontro[] = [];
@@ -167,7 +158,7 @@ export function parentesco(
   const ligacoes = candidatos.map((item) => ligacao(arvore, item, opcoes));
   const ligacaoComum =
     ligacoes.length > 0 && ligacoes.every((item) => item === ligacoes[0]) ? ligacoes[0] : undefined;
-  const pessoaPara = exigirPessoa(arvore, para);
+  const pessoaPara = exigirPessoa(arvore.pessoa(para), para);
   const relacao: Relacao = {
     tipo: "sangue",
     subida,
