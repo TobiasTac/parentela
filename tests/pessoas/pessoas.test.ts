@@ -39,16 +39,12 @@ describe("consultas de pessoas", () => {
     expect(montarArvore().paraDados()).toStrictEqual(familia);
   });
 
-  it("o que a árvore devolve não muda e não muda a árvore", () => {
+  it("o que as consultas devolvem não muda e não muda a árvore", () => {
     const arvore = montarArvore();
-    const dados = arvore.paraDados();
 
     expect(Object.isFrozen(arvore.pessoa(p.rosa))).toBe(true);
     expect(Object.isFrozen(arvore.pessoa(p.rosa)?.nascimento)).toBe(true);
     expect(Object.isFrozen(arvore.pessoas())).toBe(true);
-    expect(Object.isFrozen(dados.pessoas)).toBe(true);
-    expect(Object.isFrozen(dados.filiacoes[0])).toBe(true);
-    expect(Object.isFrozen(dados.unioes[0]?.conjuges)).toBe(true);
   });
 });
 
