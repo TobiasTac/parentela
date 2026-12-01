@@ -10,6 +10,7 @@ describe("Superfície pública", () => {
       "ano",
       "antesDe",
       "criarArvore",
+      "criarExportador",
       "depoisDe",
       "entre",
       "idPessoa",

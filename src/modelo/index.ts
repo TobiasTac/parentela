@@ -10,6 +10,7 @@ export type {
   TipoUniao,
   Uniao,
 } from "./dados.js";
+export type { Familia, GanchosDeExportacao } from "./exportacao.js";
 export type { NomesDeParentesco, OpcoesDaArvore, RegraDeValidacao } from "./extensao.js";
 export { problemasDaFiliacao, problemasDaPessoa, problemasDaUniao } from "./formato.js";
 export { idPessoa, idUniao } from "./ids.js";
