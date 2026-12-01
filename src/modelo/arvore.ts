@@ -108,6 +108,9 @@ export interface ArvoreSoLeitura {
  * A árvore genealógica (ADR 0002). Criada por `criarArvore`, guarda os dados, os índices e a
  * configuração. As escritas mudam esta árvore no lugar.
  *
+ * Chame os métodos pela própria árvore, como `arvore.validar()`. Copiar a árvore com spread
+ * perde os métodos do protótipo, e desestruturar um método perde o vínculo com a instância.
+ *
  * Toda escrita é atômica: valida tudo antes de mudar e, se lançar, a árvore fica como estava
  * (ADR 0005). Para não depender de `try/catch`, pergunte antes com `temPessoa` e `descendeDe`.
  */
