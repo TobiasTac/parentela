@@ -15,6 +15,8 @@ describe("Superfície pública", () => {
       "idPessoa",
       "idUniao",
       "porVoltaDe",
+      "soBiologicas",
+      "todasAsFiliacoes",
       "vemAntesDe",
     ]);
   });
