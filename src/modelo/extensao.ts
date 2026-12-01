@@ -14,6 +14,25 @@ export type NomesDeParentesco = (relacao: Relacao) => string;
  * regra do app com o id de uma regra padrão a substitui.
  *
  * Esta é uma interface que o app implementa: ela só cresce com membros opcionais.
+ *
+ * Regras com opções são criadas por uma função, que guarda os parâmetros na implementação.
+ *
+ * @example
+ * ```ts
+ * function limiteDePessoas(opcoes: { readonly maximo: number }): RegraDeValidacao {
+ *   return {
+ *     id: "limite_de_pessoas",
+ *     severidadePadrao: "aviso",
+ *     verificar(arvore) {
+ *       const pessoas = arvore.pessoas();
+ *       return pessoas.length > opcoes.maximo
+ *         ? [{ mensagem: "Limite de pessoas excedido", pessoas: pessoas.map(p => p.id) }]
+ *         : [];
+ *     },
+ *   };
+ * }
+ * criarArvore(dados, { regras: [limiteDePessoas({ maximo: 50 })] });
+ * ```
  */
 export interface RegraDeValidacao {
   /** Identifica a regra no relatório e no mapa `severidades`. */
