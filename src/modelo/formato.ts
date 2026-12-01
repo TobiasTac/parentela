@@ -3,7 +3,7 @@
 // com o lugar onde está. As escritas lançam o primeiro; `criarArvore` devolve todos.
 import { ehObjetoSimples, problemasDaData } from "../datas/index.js";
 import type { ProblemaNosDados } from "../erros/index.js";
-import type { Filiacao, Pessoa, Sexo, TipoFiliacao } from "./dados.js";
+import type { Filiacao, Pessoa, Sexo, TipoFiliacao, TipoUniao, Uniao } from "./dados.js";
 
 const problema = (onde: string, mensagem: string): ProblemaNosDados => ({
   code: "DADO_INVALIDO",
@@ -56,6 +56,24 @@ function problemasDoJson(
 }
 
 /**
+ * Confere um evento com data opcional, como o falecimento e o fim da união (ADR 0004): `{}` diz
+ * que aconteceu sem data conhecida, e `{ data }` traz a data.
+ */
+function problemasDoEvento(valor: unknown, onde: string, nome: string): ProblemaNosDados[] {
+  if (!ehObjetoSimples(valor)) {
+    return [problema(onde, `${nome} precisa ser um objeto, como {} ou { data }.`)];
+  }
+  const problemas: ProblemaNosDados[] = [];
+  for (const [campo, item] of Object.entries(valor)) {
+    if (campo !== "data" && item !== undefined) {
+      problemas.push(problema(`${onde}.${campo}`, `${nome} não tem o campo ${campo}.`));
+    }
+  }
+  if (valor.data !== undefined) problemas.push(...problemasDaData(valor.data, `${onde}.data`));
+  return problemas;
+}
+
+/**
  * Confere se o valor é uma `Pessoa` válida (ADR 0004). Lista vazia quer dizer que ela é válida.
  *
  * Só o `id` é obrigatório, e não pode ser vazio. Um campo com `undefined` conta como ausente; um
@@ -93,25 +111,7 @@ export function problemasDaPessoa(valor: unknown, onde: string): ProblemaNosDado
     problemas.push(...problemasDaData(nascimento, `${onde}.nascimento`));
   }
   if (falecimento !== undefined) {
-    if (!ehObjetoSimples(falecimento)) {
-      problemas.push(
-        problema(
-          `${onde}.falecimento`,
-          "O falecimento precisa ser um objeto, como {} ou { data }.",
-        ),
-      );
-    } else {
-      for (const [campo, item] of Object.entries(falecimento)) {
-        if (campo !== "data" && item !== undefined) {
-          problemas.push(
-            problema(`${onde}.falecimento.${campo}`, `O falecimento não tem o campo ${campo}.`),
-          );
-        }
-      }
-      if (falecimento.data !== undefined) {
-        problemas.push(...problemasDaData(falecimento.data, `${onde}.falecimento.data`));
-      }
-    }
+    problemas.push(...problemasDoEvento(falecimento, `${onde}.falecimento`, "O falecimento"));
   }
   if (extras !== undefined) {
     if (ehObjetoSimples(extras)) {
@@ -162,6 +162,56 @@ export function problemasDaFiliacao(valor: unknown, onde: string): ProblemaNosDa
     );
   }
   if (desde !== undefined) problemas.push(...problemasDaData(desde, `${onde}.desde`));
+
+  return problemas;
+}
+
+const tiposDeUniao: readonly TipoUniao[] = ["casamento", "uniao_estavel"];
+const camposDaUniao: readonly (keyof Uniao)[] = ["id", "conjuges", "tipo", "inicio", "fim"];
+
+/**
+ * Confere se o valor é uma `Uniao` válida (ADR 0004). Lista vazia quer dizer que ela é válida.
+ *
+ * `id` não vazio, `conjuges` como um par de ids não vazios e `tipo` são obrigatórios; `inicio` e
+ * `fim` são opcionais. Cônjuges iguais não são problema de formato: a escrita os recusa com
+ * `CONJUGES_IGUAIS`, depois de conferir que a pessoa existe.
+ */
+export function problemasDaUniao(valor: unknown, onde: string): ProblemaNosDados[] {
+  if (!ehObjetoSimples(valor)) return [problema(onde, "A união precisa ser um objeto.")];
+
+  const problemas: ProblemaNosDados[] = [];
+  for (const [campo, item] of Object.entries(valor)) {
+    if (item !== undefined && !(camposDaUniao as readonly string[]).includes(campo)) {
+      problemas.push(problema(`${onde}.${campo}`, `A união não tem o campo ${campo}.`));
+    }
+  }
+
+  const { id, conjuges, tipo, inicio, fim } = valor;
+  if (typeof id !== "string" || id === "") {
+    problemas.push(problema(`${onde}.id`, "O id precisa ser um texto não vazio."));
+  }
+  if (!Array.isArray(conjuges) || conjuges.length !== 2) {
+    problemas.push(problema(`${onde}.conjuges`, "conjuges precisa ser um par: [a, b]."));
+  } else {
+    (conjuges as readonly unknown[]).forEach((conjuge, i) => {
+      if (typeof conjuge !== "string" || conjuge === "") {
+        problemas.push(
+          problema(`${onde}.conjuges[${String(i)}]`, "Cada cônjuge precisa ser um id não vazio."),
+        );
+      }
+    });
+  }
+  if (!(tiposDeUniao as readonly unknown[]).includes(tipo)) {
+    problemas.push(
+      problema(
+        `${onde}.tipo`,
+        `Tipo de união desconhecido: ${tipo === undefined ? "ausente" : JSON.stringify(tipo)}. ` +
+          `Use "casamento" ou "uniao_estavel".`,
+      ),
+    );
+  }
+  if (inicio !== undefined) problemas.push(...problemasDaData(inicio, `${onde}.inicio`));
+  if (fim !== undefined) problemas.push(...problemasDoEvento(fim, `${onde}.fim`, "O fim"));
 
   return problemas;
 }
