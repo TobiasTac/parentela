@@ -13,14 +13,14 @@ lugar no `extras` (ADR 0004).
 
 ### Os pontos
 
-| Ponto                    | Como o app troca                                                   | O que a lib traz                                        | Padrão          |
-| ------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------- | --------------- |
-| Nomes de parentesco      | `nomes: (relacao) => string`                                       | `ptBR`, o padrão                                        | Strategy        |
-| Linhagem                 | `linhagem`: função que recebe as filiações e devolve as que contam | `todasAsFiliacoes`, o padrão, e `soBiologicas`          | Strategy        |
-| Regras de validação      | `regras`: objetos que implementam `RegraDeValidacao`               | As regras padrão e o pacote `regrasDoDireitoBrasileiro` | Plug-in         |
-| Severidades              | `severidades`: mapa por id de regra                                | A severidade padrão de cada regra                       | Configuração    |
-| Margem do "por volta de" | `toleranciaPorVoltaDe`: número de anos                             | Um valor padrão                                         | Configuração    |
-| Formatos de exportação   | `criarExportador({ inicio, pessoa, familia, fim })`                | Mermaid e, depois, GEDCOM, feitos do mesmo jeito        | Template Method |
+| Ponto                    | Como o app troca                                                            | O que a lib traz                                        | Padrão          |
+| ------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------- | --------------- |
+| Nomes de parentesco      | `nomes`: um `NomesDeParentesco`, `(relacao) => string`                      | `ptBR`, o padrão                                        | Strategy        |
+| Linhagem                 | `linhagem`: uma `Linhagem`, que recebe as filiações e devolve as que contam | `todasAsFiliacoes`, o padrão, e `soBiologicas`          | Strategy        |
+| Regras de validação      | `regras`: objetos que implementam `RegraDeValidacao`                        | As regras padrão e o pacote `regrasDoDireitoBrasileiro` | Plug-in         |
+| Severidades              | `severidades`: mapa por id de regra                                         | A severidade padrão de cada regra                       | Configuração    |
+| Margem do "por volta de" | `toleranciaPorVoltaDe`: número de anos                                      | Um valor padrão                                         | Configuração    |
+| Formatos de exportação   | `criarExportador({ inicio, pessoa, familia, fim })`                         | Mermaid e, depois, GEDCOM, feitos do mesmo jeito        | Template Method |
 
 A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pela interface `Arvore`
 (Facade), como define o ADR 0002.

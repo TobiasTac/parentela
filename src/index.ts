@@ -1,1 +1,34 @@
-export {};
+// Ponto de entrada público da Parentela. Só reexporta: nada é declarado aqui (ADR 0007).
+
+export type { DataIncerta } from "./datas/index.js";
+export { ErroParentela } from "./erros/index.js";
+export type { CodigoDeErro, ProblemaNosDados, Resultado } from "./erros/index.js";
+export { idPessoa, idUniao } from "./modelo/index.js";
+export type {
+  Achado,
+  Arvore,
+  ArvoreSoLeitura,
+  DadosDaArvore,
+  Filiacao,
+  IdPessoa,
+  IdUniao,
+  Json,
+  Lado,
+  Ligacao,
+  Linhagem,
+  NomesDeParentesco,
+  OpcoesDaArvore,
+  OpcoesDeConsulta,
+  Parentesco,
+  Pessoa,
+  PessoaNaGeracao,
+  ProblemaDeValidacao,
+  RegraDeValidacao,
+  Relacao,
+  Severidade,
+  Sexo,
+  SituacaoDaUniao,
+  TipoFiliacao,
+  TipoUniao,
+  Uniao,
+} from "./modelo/index.js";

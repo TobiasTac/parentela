@@ -40,8 +40,8 @@ salvar(arvore.paraDados()); // quem grava é o app
   uma vez só. As escritas uma a uma servem para mudanças pequenas.
 - **Escrita atômica.** Cada escrita valida tudo antes de mudar qualquer coisa. Se falhar, lança um
   erro e a árvore fica como estava (ADR 0005).
-- **Registros imutáveis.** O que a lib devolve não muda depois: atualizar é trocar o registro
-  inteiro. O app nunca vê um objeto mudar sozinho.
+- **Registros imutáveis.** O que a lib devolve não muda depois: uma atualização guarda um
+  registro novo no lugar do antigo. O app nunca vê um objeto mudar sozinho.
 - **Função e interface públicas, classe interna.** O pacote exporta `criarArvore` (Factory) e o tipo
   `Arvore` (Facade). Se a implementação usar uma classe, ela não é exportada: ninguém estende a
   árvore por herança, e a extensão passa só pelos pontos do ADR 0006.

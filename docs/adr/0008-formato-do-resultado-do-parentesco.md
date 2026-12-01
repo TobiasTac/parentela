@@ -89,9 +89,6 @@ interface ConsultasDeParentesco {
 Na afinidade, a subida e a descida são medidas entre `de` e o parente: o parente do cônjuge, na
 forma `parente_do_conjuge`, ou o parente cujo cônjuge é `para`, na forma `conjuge_do_parente`.
 
-Na afinidade, a subida e a descida são medidas entre `de` e o parente: o parente do cônjuge, na
-forma `parente_do_conjuge`, ou o parente cujo cônjuge é `para`, na forma `conjuge_do_parente`.
-
 ### Os nomes do `ptBR`
 
 - Sem sexo informado, ou com `"outro"`, os dois termos: "irmão ou irmã", "meio-irmão ou meia-irmã
