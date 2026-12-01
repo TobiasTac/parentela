@@ -33,22 +33,60 @@ parentesco que o app configura (ADR 0006).
   (`parentesco`).
 - **Predicados:** `tem` mais substantivo para existência (`temPessoa`); verbo no presente para a
   relação entre duas pessoas (`descendeDe`), em vez de `ehX`.
-- **Regra de ausência:**
-  | Caso                                               | Resposta                         |
-  | -------------------------------------------------- | -------------------------------- |
-  | Busca por id que não existe (`pessoa(id)`)         | `undefined`                      |
-  | Existência (`temPessoa(id)`)                       | `false`; é a única que não falha |
-  | Consulta de grafo com id que não existe            | Erro `PESSOA_NAO_ENCONTRADA`     |
-  | Predicado entre duas pessoas com id que não existe | Erro `PESSOA_NAO_ENCONTRADA`     |
-  | A pessoa existe e não tem nada (sem filhos)        | Lista vazia                      |
+
+**As consultas.** As de registros leem o que está guardado; as de grafo andam pela árvore e todas
+aceitam `{ linhagem }` opcional (ADR 0006).
+
+| Grupo     | Consultas                                                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registros | `pessoa(id)`, `uniao(id)`, `temPessoa(id)`, `pessoas()`, `filiacoes()`, `unioes()`                                                             |
+| Grafo     | `genitores(id)`, `filhos(id)`, `ancestrais(id)`, `descendentes(id)`, `descendeDe(pessoa, ancestral)`, `grau(de, para)`, `parentesco(de, para)` |
+
+- **`filiacoes()` e `unioes()`** existem porque as regras de validação precisam ler o tipo e as
+  datas de cada vínculo (`adocao_depois_do_nascimento`, `no_maximo_dois_genitores_biologicos`), e
+  `genitores` só devolve pessoas.
+- **`descendeDe(pessoa, ancestral)`:** `descendeDe(lucas, rosa)` é verdadeiro, porque Lucas descende
+  de Rosa. Antes de ligar um genitor a um filho, `descendeDe(genitor, filho)` diz se a filiação
+  formaria um ciclo (ADR 0005).
+- **Ancestrais e descendentes por geração.** `ancestrais` e `descendentes` devolvem
+  `readonly PessoaNaGeracao[]`, itens `{ pessoa, geracao }` em ordem de geração. A `geracao` começa
+  em 1 (pais = 1, avós = 2), o mesmo número do grau na linha reta (Código Civil, art. 1.594), então
+  `ancestrais` e `parentesco` falam a mesma língua. Cada pessoa aparece uma vez só, na geração mais
+  próxima: é o que resolve quem está em duas gerações, como num casamento entre primos ou no
+  rebanho. Não há limite de gerações; se for preciso, um `ate?: number` nas opções entra depois sem
+  quebrar ninguém.
+- **Sem `irmaos(id)`.** O `parentesco` já responde irmão e meio-irmão, com o lado (linhas 10 a 13
+  do gabarito do ADR 0008). Como o app não implementa `Arvore`, acrescentar a consulta depois é
+  mudança minor.
+
+**Regra de ausência:**
+
+| Caso                                                    | Resposta                         |
+| ------------------------------------------------------- | -------------------------------- |
+| Busca por id que não existe (`pessoa(id)`, `uniao(id)`) | `undefined`                      |
+| Existência (`temPessoa(id)`)                            | `false`; é a única que não falha |
+| Consulta de grafo com id que não existe                 | Erro `PESSOA_NAO_ENCONTRADA`     |
+| Predicado entre duas pessoas com id que não existe      | Erro `PESSOA_NAO_ENCONTRADA`     |
+| A pessoa existe e não tem nada (sem filhos)             | Lista vazia                      |
 
 Lista vazia nunca significa "id errado": o erro mostra o bug onde ele nasceu.
 
 ### Escritas
 
-- **Trio fixo:** `adicionar`, `atualizar` e `remover` seguidos do conceito (`adicionarPessoa`,
-  `atualizarUniao`, `removerFiliacao`). Não há verbos de domínio: encerrar uma união é
-  `atualizarUniao(id, { fim })`.
+- **Trio fixo:** `adicionar`, `atualizar` e `remover` para cada registro, nove métodos:
+
+  | Registro | Escritas                                                                                                        |
+  | -------- | --------------------------------------------------------------------------------------------------------------- |
+  | Pessoa   | `adicionarPessoa(pessoa)`, `atualizarPessoa(id, mudancas)`, `removerPessoa(id)`                                 |
+  | Filiação | `adicionarFiliacao(filiacao)`, `atualizarFiliacao(genitor, filho, mudancas)`, `removerFiliacao(genitor, filho)` |
+  | União    | `adicionarUniao(uniao)`, `atualizarUniao(id, mudancas)`, `removerUniao(id)`                                     |
+
+- **A filiação é identificada pelo par genitor e filho** (ADR 0004). Nela, só `tipo` e `desde`
+  mudam; outro genitor ou outro filho é outra filiação.
+- **Atualizações recebem só o que muda.** Um campo ausente fica como está; um campo com `undefined`
+  explícito é apagado: `atualizarUniao(id, { fim: undefined })` tira o fim de uma união encerrada
+  por engano. O id nunca muda, porque as filiações e as uniões apontam para ele.
+- **Não há verbos de domínio:** encerrar uma união é `atualizarUniao(id, { fim })`.
 - **`criar`** só para funções que devolvem um objeto novo (`criarArvore`, `criarExportador`).
 
 ### Forma
@@ -96,8 +134,12 @@ arvore.atualizarUniao(joaoMarta, { fim: { data: { tipo: "em", ano: 1988 } } });
 | Parentesco                | `parentesco`                 | kinship                       |                                             |
 | Grau                      | `grau`                       | degree                        | Contado pelo Código Civil                   |
 | Ancestrais e descendentes | `ancestrais`, `descendentes` | ancestors, descendants        |                                             |
+| Pessoa numa geração       | `PessoaNaGeracao`            | person in a generation        | Item de `ancestrais` e `descendentes`       |
+| Nomes de parentesco       | `NomesDeParentesco`          | kinship namer                 | A função `(relacao) => string` (ADR 0006)   |
+| Linhagem                  | `Linhagem`                   | lineage                       | Escolhe as filiações que contam (ADR 0006)  |
 | Data incerta              | `DataIncerta`                | uncertain date                |                                             |
 | Dados do app              | `extras`                     | extras                        |                                             |
+| Código de erro            | `CodigoDeErro`               | error code                    | Os 11 códigos do ADR 0005                   |
 
 ## Consequências
 

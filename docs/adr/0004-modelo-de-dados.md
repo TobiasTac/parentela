@@ -54,6 +54,10 @@ navegar (pais, filhos, ancestrais) é consulta da API.
 - Pessoa e união têm ids de tipos marcados, `IdPessoa` e `IdUniao`, para o compilador pegar um
   trocado pelo outro. O app cria esses ids com as funções públicas `idPessoa("rosa")` e
   `idUniao("joao-marta")`; um texto solto não serve como id.
+- `idPessoa` e `idUniao` só marcam o tipo e não conferem nada. Um id vazio é recusado com
+  `DADO_INVALIDO` quando entra na árvore, por `criarArvore` ou por uma escrita. A conferência fica
+  num lugar só, porque os dados de `criarArvore` chegam como `unknown` e não passam por essas
+  funções.
 - Filiação não tem id: ela é identificada pelo par genitor e filho.
 
 ### Pessoa
