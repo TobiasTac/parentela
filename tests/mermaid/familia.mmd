@@ -1,0 +1,52 @@
+flowchart TD
+    p1["José<br/>jose · 1925–1995"]
+    p2["Rosa<br/>rosa · c. 1930"]
+    p3["Antônio<br/>antonio · 1927–2001"]
+    p4["Benedita<br/>benedita · 1929"]
+    p5["Francisca<br/>francisca · 1952"]
+    p6["João<br/>joao · 1955"]
+    p7["Pedro<br/>pedro · 1950"]
+    p8["Marta<br/>marta · 1957"]
+    p9["Helena<br/>helena · 1962"]
+    p10["Maria<br/>maria · 1975"]
+    p11["Tiago<br/>tiago · 1990"]
+    p12["Ana<br/>ana · 1980"]
+    p13["semnome"]
+    p14["Davi<br/>davi · 1992"]
+    p15["Carlos<br/>carlos · 1973"]
+    p16["Rafael<br/>rafael · 1978"]
+    p17["Lucas<br/>lucas · 2003"]
+    p18["Beatriz<br/>beatriz · 2008"]
+    f1(["casamento 1950"])
+    p1 --- f1
+    p2 --- f1
+    f1 --> p5
+    f1 --> p6
+    f2(["casamento 1948"])
+    p3 --- f2
+    p4 --- f2
+    f2 --> p7
+    f3(["casamento 1973"])
+    p7 --- f3
+    p5 --- f3
+    f3 --> p10
+    f3 -.-> p11
+    f4(["casamento 1978–1988"])
+    p6 -.- f4
+    p8 -.- f4
+    f4 --> p12
+    f4 --> p13
+    f5(["casamento 1990"])
+    p6 --- f5
+    p9 --- f5
+    f5 --> p14
+    f6(["casamento 2000"])
+    p15 --- f6
+    p10 --- f6
+    f6 --> p17
+    f7(["união estável 2005"])
+    p12 --- f7
+    p16 --- f7
+    f7 --> p18
+    classDef incerto stroke-dasharray: 5 5
+    class p13 incerto

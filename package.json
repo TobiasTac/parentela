@@ -9,6 +9,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./mermaid": {
+      "types": "./dist/mermaid/index.d.ts",
+      "default": "./dist/mermaid/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

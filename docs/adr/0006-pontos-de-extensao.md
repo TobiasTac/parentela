@@ -81,6 +81,15 @@ A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pel
   no Mermaid e no GEDCOM, e a mesma árvore gera sempre o mesmo texto.
 - O exportador usa todas as filiações, sem linhagem: exportar é guardar os dados. Um gancho que
   lança deixa o erro passar como veio.
+- O Mermaid desenha no estilo do `docs/familia.md`. Os nós se chamam `p1`, `p2`… e `f1`, `f2`…,
+  na ordem da exportação, porque o id do app esbarra em palavras reservadas, hífens e acentos; o id
+  do app vai no rótulo. A pessoa é uma caixa com `nome<br/>id · período`; sem nome, só a linha do
+  id, com a classe `incerto` de borda tracejada. Toda família é um nó: a união numa caixa
+  arredondada com o tipo e o período (`casamento 1978–1988`), e a família sem união num nó pequeno
+  sem texto. As linhas são `genitor --- família` e `família --> filho`; a união encerrada usa `-.-`,
+  e o filho com vínculo adotivo ou socioafetivo na família usa `-.->`. As datas saem como `1925`,
+  `03/1925` ou `07/03/1925`, `c. 1930`, `1920–1930`, `antes de 1950` e `depois de 1950`; o período
+  como `1925–1995`, com `?` para o lado sem data.
 - Um importador, quando existir, devolve os dados do ADR 0004, e a árvore sai de `criarArvore`
   (Adapter).
 
