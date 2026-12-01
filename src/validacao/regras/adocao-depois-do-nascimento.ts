@@ -1,6 +1,7 @@
 import { vemAntesDe } from "../../datas/index.js";
 import type { OpcoesDeComparacao } from "../../datas/index.js";
 import type { Achado, RegraDeValidacao } from "../../modelo/index.js";
+import { ID_ADOCAO_DEPOIS_DO_NASCIMENTO } from "../ids-das-regras.js";
 
 /**
  * Compara a adoção com o nascimento do filho. Duas datas conhecidas apenas como “em 1990”
@@ -8,7 +9,7 @@ import type { Achado, RegraDeValidacao } from "../../modelo/index.js";
  */
 export function adocaoDepoisDoNascimento(opcoes: OpcoesDeComparacao): RegraDeValidacao {
   return {
-    id: "adocao_depois_do_nascimento",
+    id: ID_ADOCAO_DEPOIS_DO_NASCIMENTO,
     severidadePadrao: "erro",
     verificar(arvore) {
       const achados: Achado[] = [];

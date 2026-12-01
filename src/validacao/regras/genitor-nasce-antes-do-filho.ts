@@ -1,11 +1,12 @@
 import { vemAntesDe } from "../../datas/index.js";
 import type { OpcoesDeComparacao } from "../../datas/index.js";
 import type { Achado, RegraDeValidacao } from "../../modelo/index.js";
+import { ID_GENITOR_NASCE_ANTES_DO_FILHO } from "../ids-das-regras.js";
 
 /** Confere o nascimento apenas nas filiações biológicas, independentemente da linhagem. */
 export function genitorNasceAntesDoFilho(opcoes: OpcoesDeComparacao): RegraDeValidacao {
   return {
-    id: "genitor_nasce_antes_do_filho",
+    id: ID_GENITOR_NASCE_ANTES_DO_FILHO,
     severidadePadrao: "erro",
     verificar(arvore) {
       const achados: Achado[] = [];

@@ -1,9 +1,9 @@
 // A conferência das opções de `criarArvore` (ADR 0006). Os problemas saem com OPCAO_INVALIDA e
-// entram no mesmo `Resultado` dos dados. Os ids do mapa `severidades` só são conferidos no card
-// 19, que conhece as regras padrão; aqui, só o formato dele.
+// entram no mesmo `Resultado` dos dados.
 import { ehObjetoSimples } from "../datas/index.js";
 import type { ProblemaNosDados } from "../erros/index.js";
 import type { OpcoesDaArvore } from "../modelo/index.js";
+import { IDS_DAS_REGRAS_PADRAO } from "../validacao/index.js";
 
 const opcoesConhecidas: readonly (keyof OpcoesDaArvore)[] = [
   "nomes",
@@ -44,6 +44,33 @@ export function conferirOpcoes(opcoes: unknown): ProblemaNosDados[] {
   if (regras !== undefined && !Array.isArray(regras)) {
     problemas.push(problema("opcoes.regras", "regras precisa ser uma lista de regras."));
   }
+  const idsConhecidos = new Set<string>(IDS_DAS_REGRAS_PADRAO);
+  const idsDoApp = new Set<string>();
+  if (Array.isArray(regras)) {
+    for (const [indice, regra] of (regras as unknown[]).entries()) {
+      const onde = `opcoes.regras[${String(indice)}]`;
+      if (typeof regra !== "object" || regra === null) {
+        problemas.push(problema(onde, "A regra precisa ser um objeto."));
+        continue;
+      }
+      const campos = regra as Record<string, unknown>;
+      if (typeof campos.id !== "string" || campos.id.trim().length === 0) {
+        problemas.push(problema(`${onde}.id`, "O id da regra precisa ser um texto não vazio."));
+      } else {
+        if (idsDoApp.has(campos.id)) {
+          problemas.push(problema(`${onde}.id`, `Id de regra repetido: ${campos.id}.`));
+        }
+        idsDoApp.add(campos.id);
+        idsConhecidos.add(campos.id);
+      }
+      if (campos.severidadePadrao !== "erro" && campos.severidadePadrao !== "aviso") {
+        problemas.push(problema(`${onde}.severidadePadrao`, 'Use "erro" ou "aviso".'));
+      }
+      if (typeof campos.verificar !== "function") {
+        problemas.push(problema(`${onde}.verificar`, "verificar precisa ser uma função."));
+      }
+    }
+  }
   if (severidades !== undefined) {
     if (ehObjetoSimples(severidades)) {
       for (const [id, severidade] of Object.entries(severidades)) {
@@ -54,6 +81,8 @@ export function conferirOpcoes(opcoes: unknown): ProblemaNosDados[] {
               `Severidade desconhecida: use "erro", "aviso" ou "desligada".`,
             ),
           );
+        } else if (!idsConhecidos.has(id)) {
+          problemas.push(problema(`opcoes.severidades.${id}`, `Regra desconhecida: ${id}.`));
         }
       }
     } else {
