@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { ano, idPessoa } from "../../src/index.js";
 import type { Filiacao, IdPessoa, Linhagem, Pessoa } from "../../src/index.js";
-import { erroSemMudar, falhaSemMudar, familiaCarregada, montarArvore } from "../apoio/arvore.js";
-import { familia, p } from "../fixtures/familia.js";
+import { erroSemMudar, falhaSemMudar, familiaCarregada } from "../apoio/arvore.js";
+import { familia, p, u } from "../fixtures/familia.js";
 
 const nina = idPessoa("nina");
 
@@ -318,11 +318,7 @@ describe("removerFiliacao", () => {
 
 describe("removerPessoa com os índices", () => {
   it("depois de remover as filiações e a união de Maria, removerPessoa(maria) passa", () => {
-    // Sem removerUniao (card das uniões), a árvore começa sem a união de Carlos e Maria
-    const arvore = montarArvore({
-      ...familia,
-      unioes: familia.unioes.filter((uniao) => !uniao.conjuges.includes(p.maria)),
-    });
+    const arvore = familiaCarregada();
     expect(
       falhaSemMudar(arvore, () => {
         arvore.removerPessoa(p.maria);
@@ -332,11 +328,20 @@ describe("removerPessoa com os índices", () => {
     arvore.removerFiliacao(p.francisca, p.maria);
     arvore.removerFiliacao(p.pedro, p.maria);
     arvore.removerFiliacao(p.maria, p.lucas);
+    // Só a união ainda prende Maria
+    expect(
+      falhaSemMudar(arvore, () => {
+        arvore.removerPessoa(p.maria);
+      }),
+    ).toBe("PESSOA_COM_VINCULOS");
+
+    arvore.removerUniao(u.carlosMaria);
     arvore.removerPessoa(p.maria);
 
     expect(arvore.temPessoa(p.maria)).toBe(false);
     expect(ids(arvore.filhos(p.francisca))).toEqual([p.tiago]);
     expect(ids(arvore.genitores(p.lucas))).toEqual([p.carlos]);
+    expect(arvore.conjuges(p.carlos)).toEqual([]);
   });
 
   it("uma filiação nova bloqueia a remoção, e removê-la libera", () => {
