@@ -36,6 +36,10 @@ só aponta, e define a forma dos erros.
 - Cada método documenta com `@throws` os códigos que pode lançar. Um erro causado por outro guarda a
   origem em `cause`.
 - Códigos novos podem surgir em versões minor, então o `switch` do app precisa de um caso padrão.
+- O que o app precisa ler de um erro vai em `detalhes`, tipados por código em `DetalhesDoErro`, e
+  nunca só na mensagem. O `CICLO` traz `{ caminho }`: a descendência que já existe, do filho até o
+  genitor (`["maria", "lucas"]` quando Lucas seria genitor de Maria). Um código ganha detalhes numa
+  versão minor.
 
 ### Códigos
 
