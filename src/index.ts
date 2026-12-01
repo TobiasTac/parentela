@@ -1,5 +1,6 @@
 // Ponto de entrada público da Parentela. Só reexporta: nada é declarado aqui (ADR 0007).
 
+export { criarArvore } from "./arvore/index.js";
 export { ano, antesDe, depoisDe, entre, porVoltaDe, vemAntesDe } from "./datas/index.js";
 export type { DataIncerta, OpcoesDeComparacao, RespostaIncerta } from "./datas/index.js";
 export { ErroParentela } from "./erros/index.js";

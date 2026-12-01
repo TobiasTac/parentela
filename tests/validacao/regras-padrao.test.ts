@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ano, idPessoa } from "../../src/index.js";
 import type { DadosDaArvore, IdPessoa, Pessoa, ProblemaDeValidacao } from "../../src/index.js";
 import { validarArvore } from "../../src/validacao/index.js";
+import { montarArvore } from "../apoio/arvore.js";
 import { familiaParaValidacao } from "../apoio/validacao.js";
 import { familia, p } from "../fixtures/familia.js";
 
@@ -142,16 +143,18 @@ describe("regras padrão", () => {
   it("ignora datas ausentes e respeita os tipos de filiação", () => {
     const a = idPessoa("a"),
       b = idPessoa("b"),
-      c = idPessoa("c");
+      c = idPessoa("c"),
+      d = idPessoa("d");
     const dados: DadosDaArvore = {
       pessoas: [
         { id: a, nascimento: ano(2000), falecimento: {} },
         { id: b, nascimento: ano(1990) },
         { id: c },
+        { id: d },
       ],
       filiacoes: [
         { genitor: a, filho: b, tipo: "adotiva", desde: ano(2010) },
-        { genitor: c, filho: b, tipo: "socioafetiva", desde: ano(1980) },
+        { genitor: d, filho: b, tipo: "socioafetiva", desde: ano(1980) },
         { genitor: a, filho: c, tipo: "biologica" },
         { genitor: b, filho: c, tipo: "adotiva", desde: ano(1980) },
       ],
@@ -173,8 +176,10 @@ describe("regras padrão", () => {
   });
 
   it("consulta os registros de filiação mesmo quando genitores usa outra linhagem", () => {
-    const { arvore } = familiaParaValidacao(mudarPessoa(p.maria, { nascimento: ano(1951) }));
-    expect(validarArvore({ ...arvore, genitores: () => [] }, {})).toEqual([
+    const arvore = montarArvore(mudarPessoa(p.maria, { nascimento: ano(1951) }), {
+      linhagem: () => [],
+    });
+    expect(validarArvore(arvore, {})).toEqual([
       problema("genitor_nasce_antes_do_filho", "Francisca não nasceu antes de Maria.", [
         p.maria,
         p.francisca,

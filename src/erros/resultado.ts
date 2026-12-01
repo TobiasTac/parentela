@@ -7,7 +7,10 @@ import type { CodigoDeErro } from "./codigos.js";
 export interface ProblemaNosDados {
   readonly code: CodigoDeErro;
   readonly mensagem: string;
-  /** O lugar no dado, como texto: `"pessoas[3].nascimento.mes"`. */
+  /**
+   * O lugar no dado, como texto: `"pessoas[3].nascimento.mes"`. Vazio quando o problema é o dado
+   * inteiro, por exemplo `null` no lugar dos dados da árvore.
+   */
   readonly onde: string;
 }
 
