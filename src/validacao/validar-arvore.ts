@@ -18,7 +18,8 @@ function comparar(a: string, b: string): number {
  * Roda as regras sobre a visão de leitura da árvore e monta um relatório novo (ADRs 0005 e 0006).
  * A fachada chama esta função em `validar()`, passando as opções da criação.
  *
- * As quatro regras padrão usam a tolerância da configuração, e as regras do app são acrescentadas.
+ * As quatro regras padrão usam a tolerância da configuração. Regras do app com o mesmo id
+ * substituem as padrão, e ids novos acrescentam regras.
  * Regras desligadas não rodam. Achados incertos saem como aviso.
  * A ordem é por id da regra e depois pelo id da primeira pessoa, considerando lista vazia como
  * texto vazio. Empates preservam a ordem dos achados.
@@ -30,7 +31,9 @@ export function validarArvore(
   configuracao: Pick<OpcoesDaArvore, "regras" | "severidades" | "toleranciaPorVoltaDe">,
 ): readonly ProblemaDeValidacao[] {
   const problemas: ProblemaDeValidacao[] = [];
-  for (const regra of [...regrasPadrao(configuracao), ...(configuracao.regras ?? [])]) {
+  const regras = new Map(regrasPadrao(configuracao).map((regra) => [regra.id, regra]));
+  for (const regra of configuracao.regras ?? []) regras.set(regra.id, regra);
+  for (const regra of regras.values()) {
     const severidades = configuracao.severidades;
     const severidade =
       severidades !== undefined && Object.hasOwn(severidades, regra.id)

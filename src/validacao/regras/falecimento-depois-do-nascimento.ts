@@ -1,11 +1,12 @@
 import { vemAntesDe } from "../../datas/index.js";
 import type { OpcoesDeComparacao } from "../../datas/index.js";
 import type { Achado, RegraDeValidacao } from "../../modelo/index.js";
+import { ID_FALECIMENTO_DEPOIS_DO_NASCIMENTO } from "../ids-das-regras.js";
 
 /** Falecer no mesmo dia do nascimento é permitido. Sem data do falecimento, nada é comparado. */
 export function falecimentoDepoisDoNascimento(opcoes: OpcoesDeComparacao): RegraDeValidacao {
   return {
-    id: "falecimento_depois_do_nascimento",
+    id: ID_FALECIMENTO_DEPOIS_DO_NASCIMENTO,
     severidadePadrao: "erro",
     verificar(arvore) {
       const achados: Achado[] = [];

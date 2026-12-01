@@ -1,8 +1,9 @@
 import type { Achado, IdPessoa, RegraDeValidacao } from "../../modelo/index.js";
+import { ID_NO_MAXIMO_DOIS_GENITORES_BIOLOGICOS } from "../ids-das-regras.js";
 
 /** Conta genitores biológicos distintos, preservando sua ordem de cadastro no achado. */
 export const noMaximoDoisGenitoresBiologicos: RegraDeValidacao = {
-  id: "no_maximo_dois_genitores_biologicos",
+  id: ID_NO_MAXIMO_DOIS_GENITORES_BIOLOGICOS,
   severidadePadrao: "erro",
   verificar(arvore) {
     const porFilho = new Map<IdPessoa, Set<IdPessoa>>();
