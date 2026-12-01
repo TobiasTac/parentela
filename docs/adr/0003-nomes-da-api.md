@@ -145,6 +145,8 @@ arvore.atualizarUniao(joaoMarta, { fim: { data: { tipo: "em", ano: 1988 } } });
 | Data incerta              | `DataIncerta`                | uncertain date                |                                             |
 | Resposta incerta          | `RespostaIncerta`            | uncertain answer              | `"sim"`, `"nao"` ou `"talvez"`              |
 | Dados do app              | `extras`                     | extras                        |                                             |
+| Família                   | `Familia`                    | family                        | Genitores e filhos em comum (ADR 0006)      |
+| Ganchos de exportação     | `GanchosDeExportacao`        | export hooks                  | O que um formato implementa (ADR 0006)      |
 | Código de erro            | `CodigoDeErro`               | error code                    | Os 11 códigos do ADR 0005                   |
 
 ## Consequências

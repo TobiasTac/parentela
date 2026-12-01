@@ -67,6 +67,20 @@ A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pel
 
 - Mermaid (`parentela/mermaid`) e GEDCOM (`parentela/gedcom`) usam o mesmo `criarExportador` que um
   app usaria. A lib percorre a árvore, agrupa pessoas em famílias e chama os ganchos.
+- `criarExportador(ganchos)` devolve `(arvore: ArvoreSoLeitura) => string`. Cada gancho devolve um
+  texto; a lib junta os textos com quebra de linha e pula os `""`. `inicio` e `fim` são opcionais.
+  Devolver texto serve a Mermaid, GEDCOM e CSV; formato binário fica fora do P0.
+- Uma `Familia` é um grupo de genitores com os filhos que têm em comum, como o FAM do GEDCOM: os
+  filhos se agrupam pelo conjunto exato de genitores, e a família leva a união se esse conjunto for
+  o casal de uma. Uma união sem filhos é uma família só com o casal; filhos de genitores sem união,
+  ou de um genitor só, formam uma família sem união; com três genitores, a família tem os três. Um
+  casal com duas uniões põe os filhos na primeira. A família traz as `filiacoes`, com o tipo de
+  cada vínculo.
+- A ordem é fixa: `inicio`, as pessoas na ordem de inserção, as famílias com união na ordem das
+  uniões, as sem união na ordem do primeiro filho, e `fim`. As pessoas vêm antes das ligações, como
+  no Mermaid e no GEDCOM, e a mesma árvore gera sempre o mesmo texto.
+- O exportador usa todas as filiações, sem linhagem: exportar é guardar os dados. Um gancho que
+  lança deixa o erro passar como veio.
 - Um importador, quando existir, devolve os dados do ADR 0004, e a árvore sai de `criarArvore`
   (Adapter).
 

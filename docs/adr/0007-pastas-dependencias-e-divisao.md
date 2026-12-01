@@ -25,7 +25,7 @@ importar a fachada.
 | `src/parentesco/`             | Grau, relação, linhagens e os nomes `ptBR`                       | `grafo`, `modelo`, `erros`               |
 | `src/validacao/`              | Relatório, regras padrão e pacote do direito brasileiro          | `modelo`, `datas`, `erros`               |
 | `src/arvore/`                 | `criarArvore`, a fachada que junta grafo, parentesco e validação | Todas as anteriores                      |
-| `src/exportacao/`             | `criarExportador`, o esqueleto de exportação com ganchos         | `modelo`                                 |
+| `src/exportacao/`             | `criarExportador`, o esqueleto de exportação com ganchos         | `modelo`, `erros`                        |
 | `src/mermaid/`, `src/gedcom/` | Formatos, nos subcaminhos                                        | `exportacao`, `modelo`, `datas`, `erros` |
 | `src/index.ts`                | Ponto de entrada público, que só reexporta                       | Tudo, menos os subcaminhos               |
 
