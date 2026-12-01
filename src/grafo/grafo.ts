@@ -1,50 +1,98 @@
 import { ErroParentela } from "../erros/index.js";
-import { problemasDaPessoa } from "../modelo/index.js";
+import type { ProblemaNosDados } from "../erros/index.js";
+import { problemasDaFiliacao, problemasDaPessoa } from "../modelo/index.js";
 import type {
   Arvore,
   DadosDaArvore,
   Filiacao,
   IdPessoa,
   Mudancas,
+  OpcoesDeConsulta,
   Pessoa,
   Uniao,
 } from "../modelo/index.js";
 import { copiaCongelada } from "./copia.js";
+import { IndiceDeFiliacoes } from "./filiacoes.js";
 
 /**
- * A parte da `Arvore` que o grafo já implementa: pessoas e `paraDados()`. Cresce a cada card até
- * ser a `Arvore` inteira, que a fachada de `criarArvore` monta.
+ * A parte da `Arvore` que o grafo já implementa: pessoas, filiações e `paraDados()`. Cresce a cada
+ * card até ser a `Arvore` inteira, que a fachada de `criarArvore` monta.
  */
-export type ArvoreDePessoas = Pick<
+export type ArvoreDoGrafo = Pick<
   Arvore,
   | "pessoa"
   | "temPessoa"
   | "pessoas"
+  | "filiacoes"
+  | "genitores"
+  | "filhos"
   | "adicionarPessoa"
   | "atualizarPessoa"
   | "removerPessoa"
+  | "adicionarFiliacao"
+  | "atualizarFiliacao"
+  | "removerFiliacao"
   | "paraDados"
 >;
 
 /** Lança o primeiro problema de formato, se houver. A escrita para antes de mudar qualquer coisa. */
-function exigirPessoaValida(valor: unknown): asserts valor is Pessoa {
-  const [problema] = problemasDaPessoa(valor, "pessoa");
+function exigirSemProblemas(problemas: readonly ProblemaNosDados[]): void {
+  const [problema] = problemas;
   if (problema !== undefined) {
     throw new ErroParentela("DADO_INVALIDO", `${problema.onde}: ${problema.mensagem}`);
   }
 }
 
-class Grafo implements ArvoreDePessoas {
+function exigirPessoaValida(valor: unknown): asserts valor is Pessoa {
+  exigirSemProblemas(problemasDaPessoa(valor, "pessoa"));
+}
+
+function exigirFiliacaoValida(valor: unknown): asserts valor is Filiacao {
+  exigirSemProblemas(problemasDaFiliacao(valor, "filiacao"));
+}
+
+/** Confere que as mudanças são um objeto e só trazem os campos permitidos. */
+function exigirMudancas(
+  mudancas: unknown,
+  permitidos: readonly string[],
+  dica: string,
+): asserts mudancas is object {
+  if (typeof mudancas !== "object" || mudancas === null) {
+    throw new ErroParentela("DADO_INVALIDO", "As mudanças precisam ser um objeto.");
+  }
+  for (const campo of Object.keys(mudancas)) {
+    if (!permitidos.includes(campo)) {
+      throw new ErroParentela("DADO_INVALIDO", `${campo} não muda: ${dica}`);
+    }
+  }
+}
+
+/**
+ * Junta o registro atual com as mudanças: campo ausente fica, `undefined` explícito apaga
+ * (ADR 0003). Não confere nada; quem chama confere o registro novo inteiro antes de guardar.
+ */
+function aplicar(atual: object, mudancas: object): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries({ ...atual, ...mudancas }).filter(([, valor]) => valor !== undefined),
+  );
+}
+
+/** Todas as filiações contam, até o card 13 trazer `todasAsFiliacoes` como padrão da árvore. */
+const todas = (filiacoes: readonly Filiacao[]): readonly Filiacao[] => filiacoes;
+
+class Grafo implements ArvoreDoGrafo {
   /** Na ordem em que as pessoas entraram; atualizar não muda a posição. */
   readonly #pessoas = new Map<IdPessoa, Pessoa>();
-  readonly #filiacoes: readonly Filiacao[];
+  readonly #filiacoes = new IndiceDeFiliacoes();
   readonly #unioes: readonly Uniao[];
 
   constructor(dados: DadosDaArvore) {
     for (const pessoa of dados.pessoas) this.#pessoas.set(pessoa.id, copiaCongelada(pessoa));
-    this.#filiacoes = copiaCongelada(dados.filiacoes);
+    for (const filiacao of dados.filiacoes) this.#filiacoes.guardar(copiaCongelada(filiacao));
     this.#unioes = copiaCongelada(dados.unioes);
   }
+
+  // Consultas de pessoas
 
   pessoa(id: IdPessoa): Pessoa | undefined {
     return this.#pessoas.get(id);
@@ -58,6 +106,26 @@ class Grafo implements ArvoreDePessoas {
     return Object.freeze([...this.#pessoas.values()]);
   }
 
+  // Consultas de filiação
+
+  filiacoes(): readonly Filiacao[] {
+    return Object.freeze(this.#filiacoes.todas());
+  }
+
+  genitores(id: IdPessoa, opcoes: OpcoesDeConsulta = {}): readonly Pessoa[] {
+    this.#exigirPessoa(id);
+    const contam = this.#pelaLinhagem(this.#filiacoes.comoFilho(id), opcoes);
+    return Object.freeze(contam.map((f) => this.#exigirPessoa(f.genitor)));
+  }
+
+  filhos(id: IdPessoa, opcoes: OpcoesDeConsulta = {}): readonly Pessoa[] {
+    this.#exigirPessoa(id);
+    const contam = this.#pelaLinhagem(this.#filiacoes.comoGenitor(id), opcoes);
+    return Object.freeze(contam.map((f) => this.#exigirPessoa(f.filho)));
+  }
+
+  // Escritas de pessoas
+
   adicionarPessoa(pessoa: Pessoa): void {
     exigirPessoaValida(pessoa);
     if (this.#pessoas.has(pessoa.id)) {
@@ -68,29 +136,26 @@ class Grafo implements ArvoreDePessoas {
 
   atualizarPessoa(id: IdPessoa, mudancas: Mudancas<Pessoa>): void {
     const atual = this.#exigirPessoa(id);
-    if (!(typeof mudancas === "object" && (mudancas as unknown) !== null)) {
-      throw new ErroParentela("DADO_INVALIDO", "As mudanças precisam ser um objeto.");
-    }
+    exigirMudancas(
+      mudancas,
+      ["id", "nome", "sexo", "nascimento", "falecimento", "extras"],
+      "a pessoa não tem esse campo; use extras para dados do app.",
+    );
     if (Object.hasOwn(mudancas, "id")) {
       throw new ErroParentela(
         "DADO_INVALIDO",
         "O id não muda: as filiações e as uniões apontam para ele.",
       );
     }
-
-    // Campo ausente fica; `undefined` explícito apaga (ADR 0003). Monta o registro novo inteiro e
-    // só troca o antigo depois de conferir.
-    const nova = Object.fromEntries(
-      Object.entries({ ...atual, ...mudancas }).filter(([, valor]) => valor !== undefined),
-    );
+    const nova = aplicar(atual, mudancas);
     exigirPessoaValida(nova);
     this.#pessoas.set(id, copiaCongelada(nova));
   }
 
   removerPessoa(id: IdPessoa): void {
     this.#exigirPessoa(id);
-    // Varre as listas; os índices por genitor e por filho chegam com as escritas de filiação.
-    const filiacoes = this.#filiacoes.filter((f) => f.genitor === id || f.filho === id).length;
+    const filiacoes = this.#filiacoes.quantasDe(id);
+    // As uniões ganham índice no card delas; até lá, a lista é percorrida.
     const unioes = this.#unioes.filter((u) => u.conjuges.includes(id)).length;
     if (filiacoes + unioes > 0) {
       throw new ErroParentela(
@@ -102,13 +167,70 @@ class Grafo implements ArvoreDePessoas {
     this.#pessoas.delete(id);
   }
 
+  // Escritas de filiação
+
+  adicionarFiliacao(filiacao: Filiacao): void {
+    exigirFiliacaoValida(filiacao);
+    const { genitor, filho } = filiacao;
+    this.#exigirPessoa(genitor);
+    this.#exigirPessoa(filho);
+    if (this.#filiacoes.obter(genitor, filho) !== undefined) {
+      throw new ErroParentela(
+        "FILIACAO_DUPLICADA",
+        `${genitor} já é genitor de ${filho}; para mudar o tipo ou o desde, use atualizarFiliacao.`,
+      );
+    }
+    // Ignora a linhagem: um ciclo por adoção também é ciclo (ADR 0006).
+    const caminho = this.#filiacoes.descendencia(filho, genitor);
+    if (caminho !== undefined) {
+      throw new ErroParentela(
+        "CICLO",
+        genitor === filho
+          ? `${genitor} não pode ser genitor de si mesmo.`
+          : `${genitor} não pode ser genitor de ${filho}, porque descende dele: ${caminho.join(" → ")}.`,
+        { detalhes: { caminho: Object.freeze([...caminho]) } },
+      );
+    }
+    this.#filiacoes.guardar(copiaCongelada(filiacao));
+  }
+
+  atualizarFiliacao(
+    genitor: IdPessoa,
+    filho: IdPessoa,
+    mudancas: Mudancas<Pick<Filiacao, "tipo" | "desde">>,
+  ): void {
+    const atual = this.#exigirFiliacao(genitor, filho);
+    exigirMudancas(
+      mudancas,
+      ["tipo", "desde"],
+      "outro genitor ou outro filho é outra filiação; remova esta e adicione a nova.",
+    );
+    // `tipo: undefined` apagaria um campo obrigatório: o tipo muda, mas não some.
+    if (Object.hasOwn(mudancas, "tipo") && mudancas.tipo === undefined) {
+      throw new ErroParentela(
+        "DADO_INVALIDO",
+        "O tipo da filiação é obrigatório e não pode ser apagado.",
+      );
+    }
+    const nova = aplicar(atual, mudancas);
+    exigirFiliacaoValida(nova);
+    this.#filiacoes.guardar(copiaCongelada(nova));
+  }
+
+  removerFiliacao(genitor: IdPessoa, filho: IdPessoa): void {
+    this.#exigirFiliacao(genitor, filho);
+    this.#filiacoes.remover(genitor, filho);
+  }
+
   paraDados(): DadosDaArvore {
     return Object.freeze({
       pessoas: this.pessoas(),
-      filiacoes: this.#filiacoes,
+      filiacoes: this.filiacoes(),
       unioes: this.#unioes,
     });
   }
+
+  // Apoio
 
   #exigirPessoa(id: IdPessoa): Pessoa {
     const pessoa = this.#pessoas.get(id);
@@ -117,12 +239,33 @@ class Grafo implements ArvoreDePessoas {
     }
     return pessoa;
   }
+
+  #exigirFiliacao(genitor: IdPessoa, filho: IdPessoa): Filiacao {
+    const filiacao = this.#filiacoes.obter(genitor, filho);
+    if (filiacao === undefined) {
+      throw new ErroParentela(
+        "FILIACAO_NAO_ENCONTRADA",
+        `${String(genitor)} não é genitor de ${String(filho)}.`,
+      );
+    }
+    return filiacao;
+  }
+
+  /**
+   * As filiações que contam pela linhagem. A linhagem do app só pode tirar filiações: o que ela
+   * devolver e não estava na lista é ignorado, e a ordem continua a de inserção.
+   */
+  #pelaLinhagem(filiacoes: readonly Filiacao[], opcoes: OpcoesDeConsulta): readonly Filiacao[] {
+    const linhagem = opcoes.linhagem ?? todas;
+    const contam = new Set(linhagem(filiacoes));
+    return filiacoes.filter((f) => contam.has(f));
+  }
 }
 
 /**
  * Monta o grafo a partir de dados já conferidos. Não confere nada: quem recebe dados de fora é
  * `criarArvore`, que confere tudo antes de chamar esta função (ADR 0005).
  */
-export function criarGrafo(dados: DadosDaArvore): ArvoreDePessoas {
+export function criarGrafo(dados: DadosDaArvore): ArvoreDoGrafo {
   return new Grafo(dados);
 }
