@@ -3,7 +3,7 @@
 // com o lugar onde está. As escritas lançam o primeiro; `criarArvore` devolve todos.
 import { ehObjetoSimples, problemasDaData } from "../datas/index.js";
 import type { ProblemaNosDados } from "../erros/index.js";
-import type { Pessoa, Sexo } from "./dados.js";
+import type { Filiacao, Pessoa, Sexo, TipoFiliacao } from "./dados.js";
 
 const problema = (onde: string, mensagem: string): ProblemaNosDados => ({
   code: "DADO_INVALIDO",
@@ -120,6 +120,48 @@ export function problemasDaPessoa(valor: unknown, onde: string): ProblemaNosDado
       problemas.push(problema(`${onde}.extras`, "extras precisa ser um objeto."));
     }
   }
+
+  return problemas;
+}
+
+const tiposDeFiliacao: readonly TipoFiliacao[] = ["biologica", "adotiva", "socioafetiva"];
+const camposDaFiliacao: readonly (keyof Filiacao)[] = ["genitor", "filho", "tipo", "desde"];
+
+/**
+ * Confere se o valor é uma `Filiacao` válida (ADR 0004). Lista vazia quer dizer que ela é válida.
+ *
+ * `genitor` e `filho` são ids não vazios, e `tipo` é obrigatório. `desde` é opcional. Como na
+ * pessoa, `undefined` conta como ausente e campo desconhecido é recusado.
+ */
+export function problemasDaFiliacao(valor: unknown, onde: string): ProblemaNosDados[] {
+  if (!ehObjetoSimples(valor)) return [problema(onde, "A filiação precisa ser um objeto.")];
+
+  const problemas: ProblemaNosDados[] = [];
+  for (const [campo, item] of Object.entries(valor)) {
+    if (item !== undefined && !(camposDaFiliacao as readonly string[]).includes(campo)) {
+      problemas.push(problema(`${onde}.${campo}`, `A filiação não tem o campo ${campo}.`));
+    }
+  }
+
+  const { genitor, filho, tipo, desde } = valor;
+  for (const [campo, id] of [
+    ["genitor", genitor],
+    ["filho", filho],
+  ] as const) {
+    if (typeof id !== "string" || id === "") {
+      problemas.push(problema(`${onde}.${campo}`, `O ${campo} precisa ser um id não vazio.`));
+    }
+  }
+  if (!(tiposDeFiliacao as readonly unknown[]).includes(tipo)) {
+    problemas.push(
+      problema(
+        `${onde}.tipo`,
+        `Tipo de filiação desconhecido: ${tipo === undefined ? "ausente" : JSON.stringify(tipo)}. ` +
+          `Use "biologica", "adotiva" ou "socioafetiva".`,
+      ),
+    );
+  }
+  if (desde !== undefined) problemas.push(...problemasDaData(desde, `${onde}.desde`));
 
   return problemas;
 }

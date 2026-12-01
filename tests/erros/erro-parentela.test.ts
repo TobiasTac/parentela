@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { ErroParentela } from "../../src/index.js";
-import type { CodigoDeErro } from "../../src/index.js";
+import type { CodigoDeErro, DetalhesDoErro } from "../../src/index.js";
 
 describe("ErroParentela", () => {
   it("é um Error e um ErroParentela", () => {
@@ -30,6 +30,25 @@ describe("ErroParentela", () => {
 
   it("não tem cause quando não foi causado por outro erro", () => {
     expect(new ErroParentela("CICLO", "ciclo").cause).toBeUndefined();
+  });
+
+  it("guarda os detalhes do código, quando há", () => {
+    const erro = new ErroParentela("CICLO", "Lucas descende de Maria", {
+      detalhes: { caminho: ["maria", "lucas"] },
+    });
+
+    expect(erro.detalhes).toStrictEqual({ caminho: ["maria", "lucas"] });
+  });
+
+  it("deixa detalhes ausente, e não undefined, quando não há (ADR 0004)", () => {
+    expect("detalhes" in new ErroParentela("ID_DUPLICADO", "lucas repetido")).toBe(false);
+  });
+
+  it("tipa os detalhes do CICLO com o caminho", () => {
+    expectTypeOf<DetalhesDoErro["CICLO"]>().toEqualTypeOf<{
+      readonly caminho: readonly string[];
+    }>();
+    expectTypeOf<NonNullable<ErroParentela["detalhes"]>>().toHaveProperty("caminho");
   });
 
   it("tipa o code como CodigoDeErro, e não como string", () => {

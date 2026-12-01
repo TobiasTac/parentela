@@ -3,7 +3,7 @@
 export { ano, antesDe, depoisDe, entre, porVoltaDe, vemAntesDe } from "./datas/index.js";
 export type { DataIncerta, OpcoesDeComparacao, RespostaIncerta } from "./datas/index.js";
 export { ErroParentela } from "./erros/index.js";
-export type { CodigoDeErro, ProblemaNosDados, Resultado } from "./erros/index.js";
+export type { CodigoDeErro, DetalhesDoErro, ProblemaNosDados, Resultado } from "./erros/index.js";
 export { idPessoa, idUniao } from "./modelo/index.js";
 export { soBiologicas, todasAsFiliacoes } from "./parentesco/linhagens.js";
 export type {
