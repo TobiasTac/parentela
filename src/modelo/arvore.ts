@@ -47,9 +47,9 @@ export interface ArvoreSoLeitura {
   filhos(id: IdPessoa, opcoes?: OpcoesDeConsulta): readonly Pessoa[];
 
   /**
-   * Os cônjuges de todas as uniões da pessoa, inclusive as encerradas e as de viuvez, na ordem de
-   * inserção das uniões (ADR 0003). É uma entrada por união: quem casou duas vezes com a mesma
-   * pessoa a vê duas vezes. Para saber se a união continua, olhe `unioes()`.
+   * Com quem a pessoa já teve união, inclusive as encerradas e as de viuvez (ADR 0003). Cada
+   * pessoa aparece uma vez, na ordem da primeira união com ela. Para as datas, quantas vezes e se
+   * a união continua, olhe `unioes()`.
    *
    * @throws {ErroParentela} `PESSOA_NAO_ENCONTRADA`
    */

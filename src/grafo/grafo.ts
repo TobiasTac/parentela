@@ -140,10 +140,12 @@ class Grafo implements ArvoreDoGrafo {
 
   conjuges(id: IdPessoa): readonly Pessoa[] {
     this.#exigirPessoa(id);
-    // Uma entrada por união, inclusive as encerradas e as de viuvez (ADR 0003)
-    return Object.freeze(
-      this.#unioes.daPessoa(id).map(({ conjuges: [a, b] }) => this.#exigirPessoa(a === id ? b : a)),
+    // Todas as uniões, inclusive as encerradas e as de viuvez, e cada pessoa uma vez (ADR 0003).
+    // O Set guarda a posição de quem entrou primeiro: a ordem é a da primeira união.
+    const outros = new Set(
+      this.#unioes.daPessoa(id).map(({ conjuges: [a, b] }) => (a === id ? b : a)),
     );
+    return Object.freeze([...outros].map((outro) => this.#exigirPessoa(outro)));
   }
 
   // Consultas de filiação

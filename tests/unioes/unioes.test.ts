@@ -230,9 +230,24 @@ describe("adicionarUniao", () => {
       });
 
       expect(arvore.uniao(deNovo)).toBeDefined();
-      // Uma entrada por união (ADR 0003): Marta aparece duas vezes
-      expect(ids(arvore.conjuges(p.joao))).toEqual([p.marta, p.helena, p.marta]);
-      expect(ids(arvore.conjuges(p.marta))).toEqual([p.joao, p.joao]);
+      // Cada pessoa uma vez, na ordem da primeira união (ADR 0003): Marta aparece uma vez
+      expect(ids(arvore.conjuges(p.joao))).toEqual([p.marta, p.helena]);
+      expect(ids(arvore.conjuges(p.marta))).toEqual([p.joao]);
+      // A história completa fica em unioes()
+      expect(arvore.unioes().filter((uniao) => uniao.conjuges.includes(p.marta))).toHaveLength(2);
+    });
+
+    it("removida a primeira união do casal, a pessoa vai para a posição da seguinte", () => {
+      const arvore = familiaCarregada();
+      arvore.adicionarUniao({
+        id: idUniao("joao-marta-2"),
+        conjuges: [p.joao, p.marta],
+        tipo: "casamento",
+        inicio: ano(2010),
+      });
+      arvore.removerUniao(u.joaoMarta);
+
+      expect(ids(arvore.conjuges(p.joao))).toEqual([p.helena, p.marta]);
     });
 
     it("uma pessoa com duas uniões ao mesmo tempo", () => {
