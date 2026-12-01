@@ -45,10 +45,11 @@ que seguem filiações aceitam `{ linhagem }` opcional (ADR 0006).
 - **`filiacoes()` e `unioes()`** existem porque as regras de validação precisam ler o tipo e as
   datas de cada vínculo (`adocao_depois_do_nascimento`, `no_maximo_dois_genitores_biologicos`), e
   `genitores` só devolve pessoas.
-- **`conjuges(id)`** conta a história: devolve os cônjuges de todas as uniões da pessoa, inclusive
-  as encerradas e as de viuvez, na ordem de inserção das uniões. São uma entrada por união: quem
-  casou duas vezes com a mesma pessoa a vê duas vezes. Quem quer só a união vigente olha `unioes()`
-  ou `uniao(id)`, que trazem o fim; calcular a viuvez é do parentesco.
+- **`conjuges(id)`** responde "com quem a pessoa já teve união": os cônjuges de todas as uniões,
+  inclusive as encerradas e as de viuvez. Cada pessoa aparece uma vez, na ordem da primeira união
+  com ela, porque a lista traz pessoas e não uniões, e "Marta, Marta" não diria a que união cada
+  uma se refere. A história completa, com datas, quantas vezes e se a união continua, fica em
+  `unioes()` e `uniao(id)`; calcular a viuvez é do parentesco.
 - **`descendeDe(pessoa, ancestral)`:** `descendeDe(lucas, rosa)` é verdadeiro, porque Lucas descende
   de Rosa. Antes de ligar um genitor a um filho, `descendeDe(genitor, filho)` diz se a filiação
   formaria um ciclo (ADR 0005).
