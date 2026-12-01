@@ -31,7 +31,7 @@ module.exports = {
     soImporta("parentesco", ["grafo", "modelo", "erros"]),
     soImporta("validacao", ["modelo", "datas", "erros"]),
     soImporta("arvore", ["erros", "datas", "modelo", "grafo", "parentesco", "validacao"]),
-    soImporta("exportacao", ["modelo"]),
+    soImporta("exportacao", ["modelo", "erros"]),
     soImporta("gedcom", ["exportacao", "modelo", "datas", "erros"]),
     soImporta("mermaid", ["exportacao", "modelo", "datas", "erros"]),
     {
