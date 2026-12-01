@@ -8,17 +8,30 @@ import type {
   OpcoesDeConsulta,
   Pessoa,
 } from "../../src/index.js";
-import { ancestrais, descendeDe, descendentes } from "../../src/parentesco/geracoes.js";
+import {
+  ancestrais,
+  descendeDe,
+  descendentes,
+  grau,
+  parentesco,
+} from "../../src/parentesco/index.js";
 
 type ArvoreGeracional = Pick<
   ArvoreSoLeitura,
-  "pessoa" | "genitores" | "filhos" | "ancestrais" | "descendentes" | "descendeDe"
+  | "pessoa"
+  | "genitores"
+  | "filhos"
+  | "ancestrais"
+  | "descendentes"
+  | "descendeDe"
+  | "grau"
+  | "parentesco"
 >;
 
 /** Árvore mínima que usa as mesmas assinaturas da API pública para as consultas geracionais. */
 export function montarArvoreGeracional(
   dados: DadosDaArvore,
-  configuracao?: Pick<OpcoesDaArvore, "linhagem">,
+  configuracao?: Pick<OpcoesDaArvore, "linhagem" | "nomes">,
 ): ArvoreGeracional {
   const porId = new Map(dados.pessoas.map((pessoa) => [pessoa.id, pessoa]));
 
@@ -45,6 +58,8 @@ export function montarArvoreGeracional(
     ancestrais: (id, opcoes) => ancestrais(arvore, id, opcoes),
     descendentes: (id, opcoes) => descendentes(arvore, id, opcoes),
     descendeDe: (pessoa, ancestral, opcoes) => descendeDe(arvore, pessoa, ancestral, opcoes),
+    grau: (de, para, opcoes) => grau(arvore, de, para, opcoes),
+    parentesco: (de, para, opcoes) => parentesco(arvore, de, para, opcoes, configuracao?.nomes),
   };
   return arvore;
 }
