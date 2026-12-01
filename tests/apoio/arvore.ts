@@ -15,14 +15,20 @@ export type ArvoreDeTeste = Pick<
   | "temPessoa"
   | "pessoas"
   | "filiacoes"
+  | "uniao"
+  | "unioes"
   | "genitores"
   | "filhos"
+  | "conjuges"
   | "adicionarPessoa"
   | "atualizarPessoa"
   | "removerPessoa"
   | "adicionarFiliacao"
   | "atualizarFiliacao"
   | "removerFiliacao"
+  | "adicionarUniao"
+  | "atualizarUniao"
+  | "removerUniao"
   | "paraDados"
 >;
 
@@ -36,7 +42,7 @@ export function familiaCarregada(): ArvoreDeTeste {
   return montarArvore(familia);
 }
 
-/** Tudo o que se vê da árvore: os dados e, de cada pessoa, os genitores e os filhos. */
+/** Tudo o que se vê da árvore: os dados e, de cada pessoa, os genitores, os filhos e os cônjuges. */
 function retrato(arvore: ArvoreDeTeste): unknown {
   return {
     dados: arvore.paraDados(),
@@ -44,13 +50,14 @@ function retrato(arvore: ArvoreDeTeste): unknown {
       id,
       genitores: arvore.genitores(id).map((pessoa) => pessoa.id),
       filhos: arvore.filhos(id).map((pessoa) => pessoa.id),
+      conjuges: arvore.conjuges(id).map((pessoa) => pessoa.id),
     })),
   };
 }
 
 /**
  * Teste de atomicidade (ADRs 0002 e 0005): a escrita lança e nada muda, nem os dados nem os
- * genitores e filhos de ninguém. Os índices ficam conferidos junto, e não só a lista. Devolve o
+ * genitores, filhos e cônjuges de ninguém. Os índices ficam conferidos junto, e não só a lista. Devolve o
  * erro, para o teste conferir o code e os detalhes.
  */
 export function erroSemMudar(arvore: ArvoreDeTeste, escrita: () => unknown): ErroParentela {
