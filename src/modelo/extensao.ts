@@ -15,6 +15,20 @@ export type NomesDeParentesco = (relacao: Relacao) => string;
  *
  * Esta é uma interface que o app implementa: ela só cresce com membros opcionais.
  *
+ * @example
+ * ```ts
+ * const todaPessoaTemNome: RegraDeValidacao = {
+ *   id: "toda_pessoa_tem_nome",
+ *   severidadePadrao: "erro",
+ *   verificar(arvore) {
+ *     return arvore.pessoas()
+ *       .filter(pessoa => pessoa.nome === undefined)
+ *       .map(pessoa => ({ mensagem: "Pessoa sem nome", pessoas: [pessoa.id] }));
+ *   },
+ * };
+ * criarArvore(dados, { regras: [todaPessoaTemNome] });
+ * ```
+ *
  * Regras com opções são criadas por uma função, que guarda os parâmetros na implementação.
  *
  * @example
