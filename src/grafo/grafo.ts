@@ -1,4 +1,4 @@
-import { ErroParentela } from "../erros/index.js";
+import { ErroParentela, exigirPessoa } from "../erros/index.js";
 import type { ProblemaNosDados } from "../erros/index.js";
 import { problemasDaFiliacao, problemasDaPessoa, problemasDaUniao } from "../modelo/index.js";
 import type {
@@ -12,7 +12,7 @@ import type {
   Pessoa,
   Uniao,
 } from "../modelo/index.js";
-import { copiaCongelada } from "./copia.js";
+import { copiaCongelada, copiaSolta } from "./copia.js";
 import { IndiceDeFiliacoes } from "./filiacoes.js";
 import { IndiceDeUnioes } from "./unioes.js";
 
@@ -294,8 +294,9 @@ class Grafo implements ArvoreDoGrafo {
     this.#unioes.remover(id);
   }
 
+  /** Uma cópia nova a cada chamada, que o app pode mexer sem alterar a árvore. */
   paraDados(): DadosDaArvore {
-    return Object.freeze({
+    return copiaSolta({
       pessoas: this.pessoas(),
       filiacoes: this.filiacoes(),
       unioes: this.unioes(),
@@ -305,11 +306,7 @@ class Grafo implements ArvoreDoGrafo {
   // Apoio
 
   #exigirPessoa(id: IdPessoa): Pessoa {
-    const pessoa = this.#pessoas.get(id);
-    if (pessoa === undefined) {
-      throw new ErroParentela("PESSOA_NAO_ENCONTRADA", `Não existe pessoa com o id ${String(id)}.`);
-    }
-    return pessoa;
+    return exigirPessoa(this.#pessoas.get(id), id);
   }
 
   #exigirFiliacao(genitor: IdPessoa, filho: IdPessoa): Filiacao {

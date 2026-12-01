@@ -18,3 +18,17 @@ export function copiaCongelada<T>(valor: T): T {
   }
   return valor;
 }
+
+/**
+ * Copia um dado no formato do ADR 0004 sem congelar nada. É o que `paraDados()` entrega: o app
+ * pode mexer na cópia, por exemplo antes de gravar, sem alterar a árvore.
+ */
+export function copiaSolta<T>(valor: T): T {
+  if (Array.isArray(valor)) return (valor as readonly unknown[]).map(copiaSolta) as T;
+  if (typeof valor === "object" && valor !== null) {
+    const copia: Record<string, unknown> = {};
+    for (const [campo, item] of Object.entries(valor)) copia[campo] = copiaSolta(item);
+    return copia as T;
+  }
+  return valor;
+}
