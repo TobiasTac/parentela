@@ -1,9 +1,10 @@
 // Ponte de testes até a fachada do card 9 existir. Só este arquivo importa a implementação interna.
+import { todasAsFiliacoes } from "../../src/index.js";
 import type {
   ArvoreSoLeitura,
   DadosDaArvore,
   IdPessoa,
-  Linhagem,
+  OpcoesDaArvore,
   OpcoesDeConsulta,
   Pessoa,
 } from "../../src/index.js";
@@ -17,7 +18,7 @@ type ArvoreGeracional = Pick<
 /** Árvore mínima que usa as mesmas assinaturas da API pública para as consultas geracionais. */
 export function montarArvoreGeracional(
   dados: DadosDaArvore,
-  linhagem?: Linhagem,
+  configuracao?: Pick<OpcoesDaArvore, "linhagem">,
 ): ArvoreGeracional {
   const porId = new Map(dados.pessoas.map((pessoa) => [pessoa.id, pessoa]));
 
@@ -26,7 +27,9 @@ export function montarArvoreGeracional(
     direcao: "genitores" | "filhos",
     opcoes?: OpcoesDeConsulta,
   ): Pessoa[] {
-    const filiacoes = (opcoes?.linhagem ?? linhagem ?? ((todas) => todas))(dados.filiacoes);
+    const filiacoes = (opcoes?.linhagem ?? configuracao?.linhagem ?? todasAsFiliacoes)(
+      dados.filiacoes,
+    );
     return filiacoes
       .filter((filiacao) => (direcao === "genitores" ? filiacao.filho : filiacao.genitor) === id)
       .flatMap((filiacao) => {

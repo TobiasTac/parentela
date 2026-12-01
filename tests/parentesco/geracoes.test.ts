@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ErroParentela, idPessoa } from "../../src/index.js";
-import type { ArvoreSoLeitura, DadosDaArvore, IdPessoa, Linhagem } from "../../src/index.js";
+import { ErroParentela, idPessoa, soBiologicas, todasAsFiliacoes } from "../../src/index.js";
+import type { ArvoreSoLeitura, DadosDaArvore, IdPessoa } from "../../src/index.js";
 import { montarArvoreGeracional } from "../apoio/geracoes.js";
 import { familia, p } from "../fixtures/familia.js";
-
-const soBiologicas: Linhagem = (filiacoes) =>
-  filiacoes.filter((filiacao) => filiacao.tipo === "biologica");
 
 function geracoes(itens: ReturnType<ArvoreSoLeitura["ancestrais"]>): [IdPessoa, number][] {
   return itens.map(({ pessoa, geracao }) => [pessoa.id, geracao]);
@@ -39,7 +36,7 @@ describe("navegação por gerações", () => {
   });
 
   it("usa a linhagem da árvore e permite sobrescrevê-la na chamada", () => {
-    const biologica = montarArvoreGeracional(familia, soBiologicas);
+    const biologica = montarArvoreGeracional(familia, { linhagem: soBiologicas });
     expect(arvore.ancestrais(p.tiago).map(({ pessoa }) => pessoa.id)).toContain(p.francisca);
     expect(biologica.ancestrais(p.tiago)).toEqual([]);
     expect(arvore.ancestrais(p.tiago, { linhagem: soBiologicas })).toEqual([]);
@@ -47,7 +44,7 @@ describe("navegação por gerações", () => {
       arvore.descendentes(p.francisca, { linhagem: soBiologicas }).map(({ pessoa }) => pessoa.id),
     ).not.toContain(p.tiago);
     expect(biologica.descendeDe(p.tiago, p.francisca)).toBe(false);
-    expect(biologica.descendeDe(p.tiago, p.francisca, { linhagem: (f) => f })).toBe(true);
+    expect(biologica.descendeDe(p.tiago, p.francisca, { linhagem: todasAsFiliacoes })).toBe(true);
   });
 
   it("retém só a geração mais próxima quando há dois caminhos", () => {
