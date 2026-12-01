@@ -59,7 +59,7 @@ A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pel
 ### Margem do "por volta de"
 
 - O padrão é 5 anos: "c. 1930" vai de 1925 a 1935. Fica no meio do que a família de teste permite
-  (Rosa, c. 1930, dá "talvez" contra 1932 e "antes" contra Francisca, de 1952), sem depender de um
+  (Rosa, c. 1930, talvez venha antes de 1932 e com certeza vem antes de Francisca, de 1952), sem depender de um
   caso de borda.
 - A margem é um número inteiro de anos, porque as datas incertas só têm anos. O rebanho usa 1.
 
