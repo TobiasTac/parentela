@@ -1,49 +1,42 @@
-// Como os testes montam uma árvore até o `criarArvore` existir (card 9). É o único arquivo de
-// tests/ que importa um módulo interno: os testes falam só com os tipos públicos, e no card 9 só
-// esta função passa a chamar `criarArvore`.
+// Como os testes montam uma árvore: pela porta de entrada da lib, como um app faria.
 import { expect } from "vitest";
 
-import type { Arvore, CodigoDeErro, DadosDaArvore, ErroParentela } from "../../src/index.js";
-import { criarGrafo } from "../../src/grafo/index.js";
+import { criarArvore } from "../../src/index.js";
+import type {
+  Arvore,
+  CodigoDeErro,
+  DadosDaArvore,
+  ErroParentela,
+  OpcoesDaArvore,
+} from "../../src/index.js";
 import { familia } from "../fixtures/familia.js";
 import { erroDe } from "./erros.js";
 
-/** A parte da `Arvore` que já existe. Cresce a cada card até ser a `Arvore` inteira. */
-export type ArvoreDeTeste = Pick<
-  Arvore,
-  | "pessoa"
-  | "temPessoa"
-  | "pessoas"
-  | "filiacoes"
-  | "uniao"
-  | "unioes"
-  | "genitores"
-  | "filhos"
-  | "conjuges"
-  | "adicionarPessoa"
-  | "atualizarPessoa"
-  | "removerPessoa"
-  | "adicionarFiliacao"
-  | "atualizarFiliacao"
-  | "removerFiliacao"
-  | "adicionarUniao"
-  | "atualizarUniao"
-  | "removerUniao"
-  | "paraDados"
->;
+/** A árvore dos testes é a `Arvore` pública. */
+export type ArvoreDeTeste = Arvore;
 
-/** Uma árvore nova com os dados. */
-export function montarArvore(dados: DadosDaArvore = familia): ArvoreDeTeste {
-  return criarGrafo(dados);
+/**
+ * Uma árvore nova, criada por `criarArvore`. Dados com problema são um erro do próprio teste, então
+ * a função lança com os problemas, em vez de devolver um `Resultado`.
+ */
+export function montarArvore(dados: DadosDaArvore = familia, opcoes?: OpcoesDaArvore): Arvore {
+  const resultado = criarArvore(dados, opcoes);
+  if (!resultado.ok) {
+    throw new Error(`Dados de teste com problemas: ${JSON.stringify(resultado.problemas)}`);
+  }
+  return resultado.valor;
 }
 
 /** Uma árvore nova com a família de teste do docs/familia.md. */
-export function familiaCarregada(): ArvoreDeTeste {
-  return montarArvore(familia);
+export function familiaCarregada(opcoes?: OpcoesDaArvore): Arvore {
+  const resultado = criarArvore(familia, opcoes);
+  expect(resultado.ok, "a família de teste carrega sem problemas").toBe(true);
+  if (!resultado.ok) throw new Error("A família de teste não carregou.");
+  return resultado.valor;
 }
 
 /** Tudo o que se vê da árvore: os dados e, de cada pessoa, os genitores, os filhos e os cônjuges. */
-function retrato(arvore: ArvoreDeTeste): unknown {
+export function retrato(arvore: ArvoreDeTeste): unknown {
   return {
     dados: arvore.paraDados(),
     vinculos: arvore.pessoas().map(({ id }) => ({
