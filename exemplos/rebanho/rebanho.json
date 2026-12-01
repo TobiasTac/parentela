@@ -1,0 +1,210 @@
+{
+  "pessoas": [
+    {
+      "id": "atlas",
+      "nome": "Atlas",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "por_volta_de",
+        "ano": 2010
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1001
+      }
+    },
+    {
+      "id": "brisa",
+      "nome": "Brisa",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2011
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1042
+      }
+    },
+    {
+      "id": "clara",
+      "nome": "Clara",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2011
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1043
+      }
+    },
+    {
+      "id": "rubi",
+      "nome": "Rubi",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2013
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1050
+      }
+    },
+    {
+      "id": "bento",
+      "nome": "Bento",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2013
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1051
+      }
+    },
+    {
+      "id": "dourado",
+      "nome": "Dourado",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2015
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1060
+      }
+    },
+    {
+      "id": "estrela",
+      "nome": "Estrela",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2016
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1077
+      }
+    },
+    {
+      "id": "vento",
+      "nome": "Vento",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2019
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1080
+      }
+    },
+    {
+      "id": "aurora",
+      "nome": "Aurora",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2020
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1081
+      }
+    },
+    {
+      "id": "lua",
+      "nome": "Lua",
+      "sexo": "feminino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2021
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1090
+      }
+    },
+    {
+      "id": "sol",
+      "nome": "Sol",
+      "sexo": "masculino",
+      "nascimento": {
+        "tipo": "em",
+        "ano": 2023
+      },
+      "extras": {
+        "raca": "Nelore",
+        "brinco": 1091
+      }
+    }
+  ],
+  "filiacoes": [
+    {
+      "genitor": "atlas",
+      "filho": "dourado",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "brisa",
+      "filho": "dourado",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "atlas",
+      "filho": "estrela",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "clara",
+      "filho": "estrela",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "dourado",
+      "filho": "vento",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "rubi",
+      "filho": "vento",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "estrela",
+      "filho": "aurora",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "bento",
+      "filho": "aurora",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "dourado",
+      "filho": "lua",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "estrela",
+      "filho": "lua",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "vento",
+      "filho": "sol",
+      "tipo": "biologica"
+    },
+    {
+      "genitor": "aurora",
+      "filho": "sol",
+      "tipo": "biologica"
+    }
+  ],
+  "unioes": []
+}

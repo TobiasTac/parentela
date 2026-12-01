@@ -101,10 +101,9 @@ A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pel
 ### Como fica
 
 ```ts
-// A família: nomes em português e as regras do direito brasileiro
+// A família: nomes em português e as regras padrão do P0
 const opcoesDaFamilia: OpcoesDaArvore = {
   nomes: ptBR,
-  regras: [...regrasDoDireitoBrasileiro],
 };
 
 // O rebanho: outro vocabulário, só a linhagem biológica e uma regra própria
@@ -112,7 +111,6 @@ const opcoesDoRebanho: OpcoesDaArvore = {
   nomes: nomesDeCriacao, // escrito pelo app; delega ao ptBR o que não muda
   linhagem: soBiologicas,
   regras: [consanguinidade({ grauMaximo: 2 })],
-  severidades: { intervalo_entre_geracoes: "desligada" },
   toleranciaPorVoltaDe: 1,
 };
 
