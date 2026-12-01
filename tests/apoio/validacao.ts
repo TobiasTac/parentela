@@ -1,11 +1,12 @@
-import type { ArvoreSoLeitura } from "../../src/index.js";
-import { familiaCarregada, retrato } from "./arvore.js";
+import type { ArvoreSoLeitura, DadosDaArvore } from "../../src/index.js";
+import { familia } from "../fixtures/familia.js";
+import { montarArvore, retrato } from "./arvore.js";
 
-/** A família carregada por `criarArvore`, com um retrato para conferir que nada mudou. */
-export function familiaParaValidacao(): {
+/** Uma árvore criada por `criarArvore`, com um retrato para conferir que nada mudou. */
+export function familiaParaValidacao(dados: DadosDaArvore = familia): {
   readonly arvore: ArvoreSoLeitura;
   readonly retrato: () => unknown;
 } {
-  const arvore = familiaCarregada();
+  const arvore = montarArvore(dados);
   return { arvore, retrato: () => retrato(arvore) };
 }

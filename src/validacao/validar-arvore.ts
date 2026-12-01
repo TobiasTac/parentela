@@ -4,11 +4,9 @@ import type {
   ArvoreSoLeitura,
   OpcoesDaArvore,
   ProblemaDeValidacao,
-  RegraDeValidacao,
 } from "../modelo/index.js";
 
-// O card 18 acrescenta aqui as regras padrão, criadas com a tolerância da configuração.
-const regrasPadrao: readonly RegraDeValidacao[] = [];
+import { regrasPadrao } from "./regras-padrao.js";
 
 function comparar(a: string, b: string): number {
   if (a < b) return -1;
@@ -20,8 +18,8 @@ function comparar(a: string, b: string): number {
  * Roda as regras sobre a visão de leitura da árvore e monta um relatório novo (ADRs 0005 e 0006).
  * A fachada chama esta função em `validar()`, passando as opções da criação.
  *
- * A configuração já recebe `toleranciaPorVoltaDe` para as regras de data do card 18.
- * Sem regras, o relatório é vazio. Regras desligadas não rodam. Achados incertos saem como aviso.
+ * As quatro regras padrão usam a tolerância da configuração, e as regras do app são acrescentadas.
+ * Regras desligadas não rodam. Achados incertos saem como aviso.
  * A ordem é por id da regra e depois pelo id da primeira pessoa, considerando lista vazia como
  * texto vazio. Empates preservam a ordem dos achados.
  *
@@ -32,7 +30,7 @@ export function validarArvore(
   configuracao: Pick<OpcoesDaArvore, "regras" | "severidades" | "toleranciaPorVoltaDe">,
 ): readonly ProblemaDeValidacao[] {
   const problemas: ProblemaDeValidacao[] = [];
-  for (const regra of [...regrasPadrao, ...(configuracao.regras ?? [])]) {
+  for (const regra of [...regrasPadrao(configuracao), ...(configuracao.regras ?? [])]) {
     const severidades = configuracao.severidades;
     const severidade =
       severidades !== undefined && Object.hasOwn(severidades, regra.id)
