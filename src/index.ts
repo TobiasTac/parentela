@@ -6,6 +6,7 @@ export { ErroParentela } from "./erros/index.js";
 export type { CodigoDeErro, DetalhesDoErro, ProblemaNosDados, Resultado } from "./erros/index.js";
 export { idPessoa, idUniao } from "./modelo/index.js";
 export { soBiologicas, todasAsFiliacoes } from "./parentesco/linhagens.js";
+export { ptBR } from "./parentesco/nomes.js";
 export type {
   Achado,
   Arvore,

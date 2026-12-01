@@ -133,6 +133,8 @@ export function grau(
 
 /**
  * Calcula o parentesco de sangue mais próximo; `para` é o parente de `de` (ADR 0008).
+ * Com três ou mais genitores em um dos ramos comparados, a ligação fica ausente:
+ * “unilateral” e “bilateral” pressupõem exatamente dois genitores em cada ramo.
  *
  * @throws {ErroParentela} `PESSOA_NAO_ENCONTRADA`, se qualquer id não existir
  */
