@@ -33,6 +33,9 @@ export interface OpcoesDaArvore {
   readonly regras?: readonly RegraDeValidacao[];
   /** Muda a severidade de uma regra pelo id. Id desconhecido é recusado com `OPCAO_INVALIDA`. */
   readonly severidades?: Readonly<Record<string, Severidade | "desligada">>;
-  /** Margem, em anos, do "por volta de". Negativa é recusada com `OPCAO_INVALIDA`. */
+  /**
+   * Margem, em anos inteiros, do "por volta de". Padrão: 5, então "c. 1930" vai de 1925 a 1935.
+   * Negativa ou fracionária é recusada com `OPCAO_INVALIDA`.
+   */
   readonly toleranciaPorVoltaDe?: number;
 }

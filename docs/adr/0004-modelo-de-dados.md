@@ -114,8 +114,13 @@ type DataIncerta =
 
 - Cada forma corresponde a uma do GEDCOM (`ABT`, `BET ... AND`, `BEF`, `AFT`).
 - A margem do "por volta de" não fica no dado: é configuração (ADR 0006).
-- Comparar duas datas dá sim, não ou talvez; a validação decide o que fazer com o talvez
-  (ADR 0005).
+- "Antes de" e "depois de" incluem o ano citado, como o `BEF` e o `AFT` do GEDCOM 7 ("no later
+  than", "no earlier than"). A data volta com o mesmo sentido na exportação, e "antes de 1950", que
+  costuma vir de um documento de 1950, admite o próprio ano: menos erro falso.
+- Comparar responde uma pergunta: `vemAntesDe(a, b)` dá `"sim"`, `"nao"` ou `"talvez"`
+  (`RespostaIncerta`). O "antes" é estrito: a mesma data completa dá `"nao"`, e o mesmo ano sem mês
+  dá `"talvez"`. Cada regra faz a pergunta de que precisa, e a validação decide o que fazer com o
+  talvez (ADR 0005).
 - A lib oferece funções de atalho para criar datas, porque o literal é verboso.
 
 ### Os tipos

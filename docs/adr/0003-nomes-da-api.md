@@ -138,6 +138,7 @@ arvore.atualizarUniao(joaoMarta, { fim: { data: { tipo: "em", ano: 1988 } } });
 | Nomes de parentesco       | `NomesDeParentesco`          | kinship namer                 | A função `(relacao) => string` (ADR 0006)   |
 | Linhagem                  | `Linhagem`                   | lineage                       | Escolhe as filiações que contam (ADR 0006)  |
 | Data incerta              | `DataIncerta`                | uncertain date                |                                             |
+| Resposta incerta          | `RespostaIncerta`            | uncertain answer              | `"sim"`, `"nao"` ou `"talvez"`              |
 | Dados do app              | `extras`                     | extras                        |                                             |
 | Código de erro            | `CodigoDeErro`               | error code                    | Os 11 códigos do ADR 0005                   |
 

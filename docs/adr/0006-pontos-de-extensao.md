@@ -19,7 +19,7 @@ lugar no `extras` (ADR 0004).
 | Linhagem                 | `linhagem`: uma `Linhagem`, que recebe as filiações e devolve as que contam | `todasAsFiliacoes`, o padrão, e `soBiologicas`          | Strategy        |
 | Regras de validação      | `regras`: objetos que implementam `RegraDeValidacao`                        | As regras padrão e o pacote `regrasDoDireitoBrasileiro` | Plug-in         |
 | Severidades              | `severidades`: mapa por id de regra                                         | A severidade padrão de cada regra                       | Configuração    |
-| Margem do "por volta de" | `toleranciaPorVoltaDe`: número de anos                                      | Um valor padrão                                         | Configuração    |
+| Margem do "por volta de" | `toleranciaPorVoltaDe`: número inteiro de anos                              | 5 anos                                                  | Configuração    |
 | Formatos de exportação   | `criarExportador({ inicio, pessoa, familia, fim })`                         | Mermaid e, depois, GEDCOM, feitos do mesmo jeito        | Template Method |
 
 A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pela interface `Arvore`
@@ -53,8 +53,15 @@ A árvore em si é criada por `criarArvore(dados, opcoes)` (Factory) e usada pel
 - Regra com opções vem de uma função que a cria: `consanguinidade({ grauMaximo: 2 })`.
 - Pacotes de regras ficam desligados até o app passá-los em `regras`.
 - `severidades` aceita uma `Severidade` ou `"desligada"`. Id desconhecido ou tolerância negativa
-  são recusados na criação, com `OPCAO_INVALIDA` (ADR 0005).
+  ou fracionária são recusados na criação, com `OPCAO_INVALIDA` (ADR 0005).
 - A regra de consanguinidade fica no exemplo do rebanho, escrita como plug-in do app, e não na lib.
+
+### Margem do "por volta de"
+
+- O padrão é 5 anos: "c. 1930" vai de 1925 a 1935. Fica no meio do que a família de teste permite
+  (Rosa, c. 1930, talvez venha antes de 1932 e com certeza vem antes de Francisca, de 1952), sem depender de um
+  caso de borda.
+- A margem é um número inteiro de anos, porque as datas incertas só têm anos. O rebanho usa 1.
 
 ### Exportação e importação
 
