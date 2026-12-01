@@ -1,11 +1,12 @@
 import { ErroParentela } from "../erros/index.js";
 import type { ProblemaNosDados } from "../erros/index.js";
-import { problemasDaFiliacao, problemasDaPessoa } from "../modelo/index.js";
+import { problemasDaFiliacao, problemasDaPessoa, problemasDaUniao } from "../modelo/index.js";
 import type {
   Arvore,
   DadosDaArvore,
   Filiacao,
   IdPessoa,
+  IdUniao,
   Mudancas,
   OpcoesDeConsulta,
   Pessoa,
@@ -13,10 +14,11 @@ import type {
 } from "../modelo/index.js";
 import { copiaCongelada } from "./copia.js";
 import { IndiceDeFiliacoes } from "./filiacoes.js";
+import { IndiceDeUnioes } from "./unioes.js";
 
 /**
- * A parte da `Arvore` que o grafo já implementa: pessoas, filiações e `paraDados()`. Cresce a cada
- * card até ser a `Arvore` inteira, que a fachada de `criarArvore` monta.
+ * A parte da `Arvore` que o grafo já implementa: pessoas, filiações, uniões e `paraDados()`. Cresce
+ * a cada card até ser a `Arvore` inteira, que a fachada de `criarArvore` monta.
  */
 export type ArvoreDoGrafo = Pick<
   Arvore,
@@ -24,14 +26,20 @@ export type ArvoreDoGrafo = Pick<
   | "temPessoa"
   | "pessoas"
   | "filiacoes"
+  | "uniao"
+  | "unioes"
   | "genitores"
   | "filhos"
+  | "conjuges"
   | "adicionarPessoa"
   | "atualizarPessoa"
   | "removerPessoa"
   | "adicionarFiliacao"
   | "atualizarFiliacao"
   | "removerFiliacao"
+  | "adicionarUniao"
+  | "atualizarUniao"
+  | "removerUniao"
   | "paraDados"
 >;
 
@@ -51,6 +59,10 @@ function exigirFiliacaoValida(valor: unknown): asserts valor is Filiacao {
   exigirSemProblemas(problemasDaFiliacao(valor, "filiacao"));
 }
 
+function exigirUniaoValida(valor: unknown): asserts valor is Uniao {
+  exigirSemProblemas(problemasDaUniao(valor, "uniao"));
+}
+
 /** Confere que as mudanças são um objeto e só trazem os campos permitidos. */
 function exigirMudancas(
   mudancas: unknown,
@@ -64,6 +76,16 @@ function exigirMudancas(
     if (!permitidos.includes(campo)) {
       throw new ErroParentela("DADO_INVALIDO", `${campo} não muda: ${dica}`);
     }
+  }
+}
+
+/** `tipo: undefined` apagaria um campo obrigatório: o tipo muda, mas não some. */
+function exigirTipoMantido(mudancas: object, registro: string): void {
+  if (Object.hasOwn(mudancas, "tipo") && (mudancas as { tipo?: unknown }).tipo === undefined) {
+    throw new ErroParentela(
+      "DADO_INVALIDO",
+      `O tipo ${registro} é obrigatório e não pode ser apagado.`,
+    );
   }
 }
 
@@ -84,12 +106,12 @@ class Grafo implements ArvoreDoGrafo {
   /** Na ordem em que as pessoas entraram; atualizar não muda a posição. */
   readonly #pessoas = new Map<IdPessoa, Pessoa>();
   readonly #filiacoes = new IndiceDeFiliacoes();
-  readonly #unioes: readonly Uniao[];
+  readonly #unioes = new IndiceDeUnioes();
 
   constructor(dados: DadosDaArvore) {
     for (const pessoa of dados.pessoas) this.#pessoas.set(pessoa.id, copiaCongelada(pessoa));
     for (const filiacao of dados.filiacoes) this.#filiacoes.guardar(copiaCongelada(filiacao));
-    this.#unioes = copiaCongelada(dados.unioes);
+    for (const uniao of dados.unioes) this.#unioes.guardar(copiaCongelada(uniao));
   }
 
   // Consultas de pessoas
@@ -104,6 +126,24 @@ class Grafo implements ArvoreDoGrafo {
 
   pessoas(): readonly Pessoa[] {
     return Object.freeze([...this.#pessoas.values()]);
+  }
+
+  // Consultas de união
+
+  uniao(id: IdUniao): Uniao | undefined {
+    return this.#unioes.obter(id);
+  }
+
+  unioes(): readonly Uniao[] {
+    return Object.freeze(this.#unioes.todas());
+  }
+
+  conjuges(id: IdPessoa): readonly Pessoa[] {
+    this.#exigirPessoa(id);
+    // Uma entrada por união, inclusive as encerradas e as de viuvez (ADR 0003)
+    return Object.freeze(
+      this.#unioes.daPessoa(id).map(({ conjuges: [a, b] }) => this.#exigirPessoa(a === id ? b : a)),
+    );
   }
 
   // Consultas de filiação
@@ -155,8 +195,7 @@ class Grafo implements ArvoreDoGrafo {
   removerPessoa(id: IdPessoa): void {
     this.#exigirPessoa(id);
     const filiacoes = this.#filiacoes.quantasDe(id);
-    // As uniões ganham índice no card delas; até lá, a lista é percorrida.
-    const unioes = this.#unioes.filter((u) => u.conjuges.includes(id)).length;
+    const unioes = this.#unioes.quantasDe(id);
     if (filiacoes + unioes > 0) {
       throw new ErroParentela(
         "PESSOA_COM_VINCULOS",
@@ -205,13 +244,7 @@ class Grafo implements ArvoreDoGrafo {
       ["tipo", "desde"],
       "outro genitor ou outro filho é outra filiação; remova esta e adicione a nova.",
     );
-    // `tipo: undefined` apagaria um campo obrigatório: o tipo muda, mas não some.
-    if (Object.hasOwn(mudancas, "tipo") && mudancas.tipo === undefined) {
-      throw new ErroParentela(
-        "DADO_INVALIDO",
-        "O tipo da filiação é obrigatório e não pode ser apagado.",
-      );
-    }
+    exigirTipoMantido(mudancas, "da filiação");
     const nova = aplicar(atual, mudancas);
     exigirFiliacaoValida(nova);
     this.#filiacoes.guardar(copiaCongelada(nova));
@@ -222,11 +255,48 @@ class Grafo implements ArvoreDoGrafo {
     this.#filiacoes.remover(genitor, filho);
   }
 
+  // Escritas de união
+
+  adicionarUniao(uniao: Uniao): void {
+    exigirUniaoValida(uniao);
+    const {
+      id,
+      conjuges: [a, b],
+    } = uniao;
+    this.#exigirPessoa(a);
+    this.#exigirPessoa(b);
+    if (this.#unioes.obter(id) !== undefined) {
+      throw new ErroParentela("ID_DUPLICADO", `Já existe uma união com o id ${id}.`);
+    }
+    if (a === b) {
+      throw new ErroParentela("CONJUGES_IGUAIS", `${a} não pode ter uma união consigo mesmo.`);
+    }
+    this.#unioes.guardar(copiaCongelada(uniao));
+  }
+
+  atualizarUniao(id: IdUniao, mudancas: Mudancas<Pick<Uniao, "tipo" | "inicio" | "fim">>): void {
+    const atual = this.#exigirUniao(id);
+    exigirMudancas(
+      mudancas,
+      ["tipo", "inicio", "fim"],
+      "outro casal é outra união; remova esta e adicione a nova.",
+    );
+    exigirTipoMantido(mudancas, "da união");
+    const nova = aplicar(atual, mudancas);
+    exigirUniaoValida(nova);
+    this.#unioes.guardar(copiaCongelada(nova));
+  }
+
+  removerUniao(id: IdUniao): void {
+    this.#exigirUniao(id);
+    this.#unioes.remover(id);
+  }
+
   paraDados(): DadosDaArvore {
     return Object.freeze({
       pessoas: this.pessoas(),
       filiacoes: this.filiacoes(),
-      unioes: this.#unioes,
+      unioes: this.unioes(),
     });
   }
 
@@ -249,6 +319,14 @@ class Grafo implements ArvoreDoGrafo {
       );
     }
     return filiacao;
+  }
+
+  #exigirUniao(id: IdUniao): Uniao {
+    const uniao = this.#unioes.obter(id);
+    if (uniao === undefined) {
+      throw new ErroParentela("UNIAO_NAO_ENCONTRADA", `Não existe união com o id ${String(id)}.`);
+    }
+    return uniao;
   }
 
   /**
