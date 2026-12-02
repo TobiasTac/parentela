@@ -1,6 +1,6 @@
 {
   "name": "parentela",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Árvores genealógicas reutilizáveis",
   "keywords": [
     "genealogia",
@@ -39,8 +39,8 @@
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "prepare": "npm run build",
-    "exemplo:rebanho": "npm ci && npm run build && npm --prefix exemplos/rebanho ci && npm --prefix exemplos/rebanho start",
-    "demo:familia": "npm ci && npm run build && npm --prefix exemplos/familia ci && npm --prefix exemplos/familia start",
+    "exemplo:rebanho": "npm ci && npm --prefix exemplos/rebanho ci && npm --prefix exemplos/rebanho start",
+    "demo:familia": "npm ci && npm --prefix exemplos/familia ci && npm --prefix exemplos/familia start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "deps": "depcruise src --config .dependency-cruiser.cjs",

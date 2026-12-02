@@ -15,36 +15,23 @@ A lib não grava arquivos, desenha telas nem controla usuários.
 
 ## Instalação
 
-A Parentela ainda não está publicada no npm. A versão do repositório é `0.0.0`. A tag `v0.1.0` e o arquivo `parentela-0.1.0.tgz` serão disponibilizados na entrega do pacote.
-Após a publicação da tag no GitHub:
-
-```bash
-npm install github:TobiasTac/parentela#v0.1.0
-```
-
-Também será possível baixar `parentela-0.1.0.tgz` em
-[Releases](https://github.com/TobiasTac/parentela/releases) e instalar:
+Baixe `parentela-0.1.0.tgz` em [Releases](https://github.com/TobiasTac/parentela/releases)
+e instale o arquivo. Ele já traz o código compilado, então a instalação não roda nenhum script:
 
 ```bash
 npm install ./parentela-0.1.0.tgz
 ```
 
-Para usar a versão atual, gere o pacote a partir do repositório:
+Outra opção é instalar pela tag do GitHub:
 
 ```bash
-git clone https://github.com/TobiasTac/parentela.git
-cd parentela
-npm install
-npm run build
-npm pack
+npm install github:TobiasTac/parentela#v0.1.0
 ```
 
-Em outro projeto, instale o arquivo gerado. Substitua o caminho pelo local do clone:
+Nesse caminho, o pacote se compila na instalação. Por isso, o npm mostra um aviso sobre
+`install-scripts` para o script `prepare`. O aviso é esperado.
 
-```bash
-npm init -y
-npm install /caminho/para/parentela/parentela-0.0.0.tgz
-```
+A Parentela ainda não está no npm.
 
 ## Uso rápido
 
@@ -243,7 +230,7 @@ Veja [docs/adr/0001-escopo.md](https://github.com/TobiasTac/parentela/blob/main/
 
 O P1 segue esta ordem: afinidade e cônjuges no parentesco, mais regras e pacote jurídico,
 CLI, exportação GEDCOM, CI dos consumidores e referência TypeDoc.
-O que entrar antes do lançamento pode compor a 0.1.0; o restante fica para versões seguintes.
+Nenhum item do P1 entrou na 0.1.0; eles ficam para as versões seguintes.
 
 O P2 prevê importação GEDCOM tolerante, eventos, linhagem legal de adoção,
 todos os parentescos entre duas pessoas, busca sem acentos e junção de duplicatas,
@@ -268,9 +255,17 @@ npm run coverage
 ```
 
 O `check` roda lint, dependências entre módulos, formatação, tipos, testes e build.
+O `npm install` também faz o build, pelo script `prepare`.
 No Windows, use `npm.cmd` se o PowerShell bloquear `npm.ps1`.
 Para um clone com as mesmas quebras de linha do CI, use `git -c core.autocrlf=false clone`
 seguido da URL acima. Isso evita que o Prettier recuse arquivos convertidos para CRLF.
+
+Para gerar o pacote a partir do código, rode `npm pack` no clone. Ele cria
+`parentela-0.1.0.tgz`, que outro projeto instala pelo caminho do arquivo:
+
+```bash
+npm install /caminho/para/parentela/parentela-0.1.0.tgz
+```
 
 | Módulo em `src/` | Responsabilidade e dependências permitidas                      |
 | ---------------- | --------------------------------------------------------------- |
@@ -294,7 +289,7 @@ A direção das dependências está em
 - [docs/adr/](https://github.com/TobiasTac/parentela/tree/main/docs/adr) contém as decisões aceitas.
 - [docs/familia.md](https://github.com/TobiasTac/parentela/blob/main/docs/familia.md) descreve a família de teste e o gabarito.
 - Os READMEs de [exemplos/familia/](https://github.com/TobiasTac/parentela/tree/main/exemplos/familia) e [exemplos/rebanho/](https://github.com/TobiasTac/parentela/tree/main/exemplos/rebanho) explicam as demonstrações.
-- O relatório em PDF será vinculado aqui quando for adicionado ao repositório.
+- O relatório em PDF ainda não está no repositório.
 
 ## Licença
 
