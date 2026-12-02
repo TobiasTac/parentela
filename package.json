@@ -2,7 +2,20 @@
   "name": "parentela",
   "version": "0.0.0",
   "description": "Árvores genealógicas reutilizáveis",
+  "keywords": [
+    "genealogia",
+    "parentesco",
+    "árvore genealógica"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TobiasTac/parentela.git"
+  },
+  "homepage": "https://github.com/TobiasTac/parentela#readme",
+  "bugs": {
+    "url": "https://github.com/TobiasTac/parentela/issues"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -25,6 +38,7 @@
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
     "exemplo:rebanho": "npm ci && npm run build && npm --prefix exemplos/rebanho ci && npm --prefix exemplos/rebanho start",
     "demo:familia": "npm ci && npm run build && npm --prefix exemplos/familia ci && npm --prefix exemplos/familia start",
     "typecheck": "tsc --noEmit",
@@ -36,14 +50,17 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage --passWithNoTests",
     "check": "npm run lint && npm run deps && npm run format:check && npm run typecheck && npm test && npm run build",
+    "pacote": "publint && attw --pack . --profile esm-only",
     "prepublishOnly": "npm run check"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "^18.9.0",
     "eslint": "^10.16.0",
     "prettier": "^3.10.1",
+    "publint": "^0.3.25",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"

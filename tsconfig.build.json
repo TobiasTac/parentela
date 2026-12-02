@@ -1,13 +1,12 @@
 {
-  // Usado pelo `npm run build`: só src/, gera JS + .d.ts em dist/
+  // Usado pelo `npm run build`: só src/, gera JS + .d.ts em dist/. Sem mapas: eles apontariam
+  // para src/, que não vai no pacote
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
     "rootDir": "src",
     "outDir": "dist",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true
+    "declaration": true
   },
   "include": ["src"],
   "exclude": ["**/*.test.ts"]
