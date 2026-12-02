@@ -2,9 +2,8 @@
 
 [![CI](https://github.com/TobiasTac/parentela/actions/workflows/ci.yml/badge.svg)](https://github.com/TobiasTac/parentela/actions/workflows/ci.yml)
 
-A Parentela guarda uma árvore genealógica em memória e responde quem é parente de quem,
-em que grau e por qual caminho, com a contagem do Código Civil. Aceita adoção,
-multiparentalidade e datas incertas, e também serve a outros domínios, como pedigree de rebanho.
+A Parentela guarda uma árvore genealógica em memória e responde quem é parente de quem, em que grau e por qual caminho, com a contagem do Código Civil.
+Aceita adoção, multiparentalidade e datas incertas, e também serve a outros domínios, como pedigree de rebanho.
 A lib não grava arquivos, desenha telas nem controla usuários.
 
 ## Requisitos
@@ -16,8 +15,7 @@ A lib não grava arquivos, desenha telas nem controla usuários.
 
 ## Instalação
 
-A Parentela ainda não está publicada no npm. A versão do repositório é `0.0.0`.
-A tag `v0.1.0` e o arquivo `parentela-0.1.0.tgz` serão disponibilizados na entrega do pacote.
+A Parentela ainda não está publicada no npm. A versão do repositório é `0.0.0`. A tag `v0.1.0` e o arquivo `parentela-0.1.0.tgz` serão disponibilizados na entrega do pacote.
 Após a publicação da tag no GitHub:
 
 ```bash
@@ -50,8 +48,7 @@ npm install /caminho/para/parentela/parentela-0.0.0.tgz
 
 ## Uso rápido
 
-Salve como `exemplo.mjs` no projeto consumidor e rode `node exemplo.mjs`.
-Os próximos trechos usam os mesmos `dados`, ids e `arvore` deste exemplo.
+Salve como `exemplo.mjs` no projeto consumidor e rode `node exemplo.mjs`. Os próximos trechos usam os mesmos `dados`, ids e `arvore` deste exemplo.
 
 ```js
 import { criarArvore, idPessoa } from "parentela";
@@ -144,11 +141,18 @@ const todaPessoaTemNome = {
       .filter((pessoa) => pessoa.nome === undefined)
       .map((pessoa) => ({ mensagem: "Pessoa sem nome", pessoas: [pessoa.id] })),
 };
-console.log(criarArvore(dados, { regras: [todaPessoaTemNome] }));
+const dadosComPessoaSemNome = {
+  ...dados,
+  pessoas: [...dados.pessoas, { id: idPessoa("semnome") }],
+};
+const comRegra = criarArvore(dadosComPessoaSemNome, { regras: [todaPessoaTemNome] });
+if (!comRegra.ok) throw new Error(JSON.stringify(comRegra.problemas));
+console.log(comRegra.valor.validar());
+// [{ regra: "toda_pessoa_tem_nome", severidade: "erro",
+//    mensagem: "Pessoa sem nome", pessoas: ["semnome"] }]
 ```
 
-Uma regra com opções pode vir de uma função que devolve esse objeto.
-Um id igual ao de uma regra padrão a substitui. Ids repetidos entre regras do app são recusados.
+Uma regra com opções pode vir de uma função que devolve esse objeto. Um id igual ao de uma regra padrão a substitui. Ids repetidos entre regras do app são recusados.
 
 ### Severidades
 
@@ -172,7 +176,6 @@ O padrão é 5 anos. O app pode escolher um inteiro não negativo:
 import { ano, porVoltaDe, vemAntesDe } from "parentela";
 console.log(vemAntesDe(porVoltaDe(1930), ano(1932))); // talvez
 console.log(vemAntesDe(porVoltaDe(1930), ano(1932), { toleranciaPorVoltaDe: 1 })); // sim
-console.log(criarArvore(dados, { toleranciaPorVoltaDe: 1 }));
 ```
 
 ### Exportadores
