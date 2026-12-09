@@ -1,0 +1,41 @@
+name: Publicação
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Confere a tag com o package.json
+        run: |
+          versao="v$(node -p "require('./package.json').version")"
+          if [ "$versao" != "$GITHUB_REF_NAME" ]; then
+            echo "A tag $GITHUB_REF_NAME não bate com a versão $versao do package.json"
+            exit 1
+          fi
+      - name: Atualiza o npm
+        run: npm install -g npm@latest
+      - name: Confere a versão do npm
+        run: |
+          node -e "
+            const [maior, menor] = process.argv[1].split('.').map(Number);
+            if (maior < 11 || (maior === 11 && menor < 15)) {
+              console.error('npm stage publish exige npm 11.15 ou mais novo; achei ' + process.argv[1]);
+              process.exit(1);
+            }
+          " "$(npm --version)"
+      - run: npm ci
+      - run: npm run pacote
+      - run: npm stage publish
