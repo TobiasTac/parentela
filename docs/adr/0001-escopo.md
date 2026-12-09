@@ -51,13 +51,17 @@ pronto antes do lançamento entra na 0.1.0, e o resto vai para a versão seguint
   `familia` e `fim`. (ADR 0006)
 - **Erros.** Uma escrita inválida lança `ErroParentela`, com um `code` estável (como `CICLO` ou
   `ID_DUPLICADO`), e não muda nada na árvore. (ADR 0005)
-- **Pacote.** ESM, com os tipos do TypeScript e sem dependências em tempo de execução. Instala pelo
-  GitHub ou pelo arquivo do `npm pack`; ainda não está no npm. (ADR 0007)
+- **Pacote.** ESM, com os tipos do TypeScript e sem dependências em tempo de execução. Publicado
+  no npm como `parentela` pelo GitHub Actions, com Trusted Publishing; também instala pelo GitHub
+  ou pelo arquivo do `npm pack`. (ADR 0007)
   Junto com a lib vêm:
 
 - dois exemplos que usam a lib instalada como pacote: um app de árvore da família e um pedigree de
   rebanho, que traz nomes, linhagem e uma regra próprios;
-- o README, com instalação, uso, pontos de extensão e a política de estabilidade;
+- o README, com instalação, um exemplo e os recursos;
+- o guia em `docs/guia.md`, com conceitos, pontos de extensão, erros, escopo e a política de
+  estabilidade;
+- o `CONTRIBUTING.md`, com o ambiente de desenvolvimento, os módulos e o fluxo de PR;
 - testes pela API pública, sobre a família de `docs/familia.md`.
 
 ### Próximos passos, nesta ordem (P1)
@@ -86,7 +90,7 @@ pronto antes do lançamento entra na 0.1.0, e o resto vai para a versão seguint
 - `parentescos(de, para)`, com todos os parentescos entre duas pessoas, e não só o mais próximo.
 - Busca por nome sem diferenciar acentos, e junção de pessoas duplicadas.
 - Adapters de armazenamento, num subcaminho separado.
-- Nomes em inglês, publicação no npm e a versão 1.0.
+- Nomes em inglês e a versão 1.0.
 
 ### Fora do escopo
 
@@ -125,5 +129,5 @@ sai quando o P1 estiver completo sem mudança de contrato.
   consultas e eventos novos são acréscimos. Crescer não quebra quem usa a lib.
 - Quem usa a lib cuida de gravar a árvore, desenhar, escrever mensagens e controlar usuários. Ler
   GEDCOM e reagir a mudanças também fica com o app até o P2.
-- O README ganha a seção "Escopo da 0.1.0", com o resumo deste ADR e a política de estabilidade.
+- O guia ganha a seção "Escopo e roadmap", com o resumo deste ADR e a política de estabilidade.
   Se outro documento do projeto disser outra coisa, vale este ADR.
