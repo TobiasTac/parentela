@@ -215,7 +215,7 @@ Nenhum item do P1 entrou na 0.1.0; eles ficam para as versões seguintes.
 
 O P2 prevê importação GEDCOM tolerante, eventos, linhagem legal de adoção,
 todos os parentescos entre duas pessoas, busca sem acentos e junção de duplicatas,
-adapters de armazenamento, nomes em inglês e publicação no npm.
+adapters de armazenamento e nomes em inglês.
 
 ### Estabilidade
 
