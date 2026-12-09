@@ -1,12 +1,18 @@
 {
   "name": "parentela",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Árvores genealógicas reutilizáveis",
   "keywords": [
     "genealogia",
     "parentesco",
-    "árvore genealógica"
+    "árvore genealógica",
+    "genealogy",
+    "family-tree",
+    "kinship",
+    "pedigree",
+    "typescript"
   ],
+  "author": "Tobias Alves Couras (https://github.com/TobiasTac)",
   "license": "MIT",
   "repository": {
     "type": "git",
